@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "task.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "title",
+    "state",
+    "objective",
+    "acceptance_criteria",
+    "max_retries",
+    "retries",
+    "timeout_sec",
+    "requires_plan",
+    "auto_approve_plan",
+    "priority",
+    "depends_on",
+    "verify",
+    "plan_artifact_path",
+    "last_error",
+    "claimed_by",
+    "claimed_at",
+    "updated_at"
+  ],
+  "properties": {
+    "task_id": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "state": {
+      "type": "string",
+      "enum": ["pending", "running", "done", "failed", "dead"]
+    },
+    "objective": { "type": "string", "minLength": 1 },
+    "acceptance_criteria": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "max_retries": { "type": "integer", "minimum": 0 },
+    "retries": { "type": "integer", "minimum": 0 },
+    "timeout_sec": { "type": "integer", "minimum": 1 },
+    "requires_plan": { "type": "boolean" },
+    "auto_approve_plan": { "type": "boolean" },
+    "priority": { "type": "integer" },
+    "depends_on": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "verify": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required_files", "test_commands", "assertions"],
+      "properties": {
+        "required_files": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "test_commands": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "assertions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": ["type", "file"],
+            "properties": {
+              "type": { "type": "string" },
+              "file": { "type": "string" },
+              "path": { "type": "string" },
+              "value": {},
+              "text": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "plan_artifact_path": {
+      "type": ["string", "null"]
+    },
+    "last_error": {
+      "type": ["string", "null"]
+    },
+    "claimed_by": {
+      "type": ["string", "null"]
+    },
+    "claimed_at": {
+      "type": ["string", "null"]
+    },
+    "updated_at": { "type": "string" },
+    "subtasks": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "metadata": {
+      "type": "object"
+    }
+  }
+}

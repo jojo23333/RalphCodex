@@ -1,0 +1,2 @@
+{"ts": "2026-02-17T03:39:28.546995Z", "event": "child_result", "task_id": "parallel_branching", "subtask_id": "par_step_3_model_b", "worker_id": "worker-2", "status": "done"}
+{"ts": "2026-02-17T03:41:16.095523Z", "event": "child_result", "task_id": "parallel_branching", "subtask_id": "par_step_3_model_b", "worker_id": "worker-2", "status": "done"}

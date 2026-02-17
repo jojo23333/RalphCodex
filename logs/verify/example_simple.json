@@ -1,0 +1,19 @@
+{
+  "required_files": [
+    {
+      "file": "artifacts/example/simple.txt",
+      "exists": true
+    }
+  ],
+  "commands": [
+    {
+      "command": "test -f artifacts/example/simple.txt",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "passed": true
+    }
+  ],
+  "assertions": [],
+  "passed": true
+}

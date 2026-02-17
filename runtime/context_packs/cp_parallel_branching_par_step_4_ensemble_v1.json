@@ -1,0 +1,70 @@
+{
+  "context_pack_id": "cp_parallel_branching_par_step_4_ensemble_v1",
+  "version": 1,
+  "objective": "Aggregate branch outputs.",
+  "scope": {
+    "allowlist": [
+      "artifacts/parallel/ensemble.txt"
+    ],
+    "denylist": []
+  },
+  "constraints": [
+    "write ensemble"
+  ],
+  "acceptance_tests": [
+    "test -f artifacts/parallel/ensemble.txt"
+  ],
+  "relevant_code_summary": "Local workspace summary only.",
+  "recent_decisions": [
+    "throughput-first",
+    "deterministic-state-machine",
+    "one-bounded-item"
+  ],
+  "output_schema_ref": "schemas/child_result.schema.json",
+  "file_pointers": [
+    "artifacts/parallel/ensemble.txt"
+  ],
+  "created_at": "2026-02-17T03:41:16.216781Z",
+  "task_memory": {
+    "objective": "Run one prep subtask, two parallel branches, then one aggregation subtask.",
+    "acceptance_criteria": [
+      "prep and branch artifacts exist",
+      "ensemble artifact exists"
+    ],
+    "constraints": []
+  },
+  "worker_memory": {
+    "par_step_1_prep": {
+      "last_status": "done",
+      "changed_files": [
+        "artifacts/parallel/prep.txt"
+      ],
+      "risks": []
+    },
+    "par_step_2_model_a": {
+      "last_status": "done",
+      "changed_files": [
+        "artifacts/parallel/model_a.txt"
+      ],
+      "risks": []
+    },
+    "par_step_3_model_b": {
+      "last_status": "done",
+      "changed_files": [
+        "artifacts/parallel/model_b.txt"
+      ],
+      "risks": []
+    }
+  },
+  "mock_actions": [
+    {
+      "type": "write_file",
+      "path": "artifacts/parallel/ensemble.txt",
+      "content": "ensemble\n"
+    }
+  ],
+  "global_memory": {
+    "agents_summary": "# AGENTS\n\n## Stable Conventions\n- Throughput first, deterministic transitions always.\n- State lives in files (`TASKS.json`, `PROGRESS.md`, `logs/*.jsonl`) and git history, not chat memory.\n- One parent task per outer-loop iteration by default.\n- Child sessions are fresh each iteration and receive minimal context packs only.\n\n## Worker Contract\n- Child agents run in isolated worker directories/worktrees.\n- Child receives only context-pack content and explicit file pointers.\n- Child final output must be strict JSON matching `schemas/child_result.schema.json`.\n\n## Done Criteria\n- `verify_completion` must pass objective checks before task can transition to `done`.\n- Model self-claims are never sufficient.\n\n## Plan/Exec\n- If `requires_plan=true`, generate `plans/<task_id>.md` first.\n- If `auto_approve_plan=false`, mark manual gate required and stop execution for that task in MVP.\n",
+    "guardrails_summary": "# GUARDRAILS\n\n## Anti-Repeat Failure Signs\n- Child output is not valid JSON or violates schema.\n- Task marked done without objective verification evidence.\n- Retry reason missing or generic.\n- Context packs include unrelated full history.\n- Parallel subtasks write to overlapping targets.\n\n## Hard Rules\n- Log every state transition to JSONL with explicit reason.\n- Retry only with incremented counters and clear failure cause.\n- Move to `dead` when retries are exhausted.\n- Run drift check every N iterations (`N=5` default).\n"
+  }
+}

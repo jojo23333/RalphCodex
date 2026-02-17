@@ -1,0 +1,13 @@
+{
+  "status": "done",
+  "changed_files": [
+    "artifacts/example/simple.txt"
+  ],
+  "patch_summary": "Created `artifacts/example/simple.txt` with content `ok\\n`.",
+  "test_commands": [
+    "test -f artifacts/example/simple.txt"
+  ],
+  "test_results": "All listed acceptance tests passed (exit code 0).",
+  "risks": [],
+  "next_actions": []
+}

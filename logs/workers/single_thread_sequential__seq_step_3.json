@@ -1,0 +1,13 @@
+{
+  "status": "done",
+  "changed_files": [
+    "artifacts/sequential/final.txt"
+  ],
+  "patch_summary": "write_file:artifacts/sequential/final.txt",
+  "test_commands": [
+    "test -f artifacts/sequential/final.txt"
+  ],
+  "test_results": "mock actions completed",
+  "risks": [],
+  "next_actions": []
+}

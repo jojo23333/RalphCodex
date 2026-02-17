@@ -1,0 +1,48 @@
+{"ts": "2026-02-17T03:39:17.750952Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "pending", "to": "running", "reason": "claim", "iteration": 3, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:39:17.834708Z", "event": "subtask_dispatch", "task_id": "retry_to_dead", "subtask_id": "fail_step", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:39:17.928073Z", "event": "subtask_retry_or_dead", "task_id": "retry_to_dead", "subtask_id": "fail_step", "reason": "touch:artifacts/retry/attempt.txt", "next_state": "pending"}
+{"ts": "2026-02-17T03:39:17.967926Z", "event": "subtask_complete", "task_id": "retry_to_dead", "subtask_id": "fail_step", "worker_id": "worker-1", "status": "failed", "state": "pending"}
+{"ts": "2026-02-17T03:39:18.010056Z", "event": "subtask_dispatch", "task_id": "retry_to_dead", "subtask_id": "fail_step", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:39:18.102263Z", "event": "subtask_retry_or_dead", "task_id": "retry_to_dead", "subtask_id": "fail_step", "reason": "touch:artifacts/retry/attempt.txt", "next_state": "dead"}
+{"ts": "2026-02-17T03:39:18.135143Z", "event": "subtask_complete", "task_id": "retry_to_dead", "subtask_id": "fail_step", "worker_id": "worker-1", "status": "failed", "state": "dead"}
+{"ts": "2026-02-17T03:39:18.177097Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "running", "to": "failed", "reason": "subtasks_dead:fail_step", "iteration": 3}
+{"ts": "2026-02-17T03:39:18.219305Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "failed", "to": "pending", "reason": "retry_scheduled", "iteration": 3, "retries": 1, "max_retries": 1}
+{"ts": "2026-02-17T03:39:18.260819Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "pending", "to": "running", "reason": "claim", "iteration": 4, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:39:18.344998Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "running", "to": "failed", "reason": "subtasks_dead:fail_step", "iteration": 4}
+{"ts": "2026-02-17T03:39:18.386886Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "failed", "to": "dead", "reason": "retry_scheduled", "iteration": 4, "retries": 2, "max_retries": 1}
+{"ts": "2026-02-17T03:39:28.874097Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "pending", "to": "running", "reason": "claim", "iteration": 3, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:39:28.958260Z", "event": "subtask_dispatch", "task_id": "retry_to_dead", "subtask_id": "fail_step", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "parallel"}
+{"ts": "2026-02-17T03:39:29.052019Z", "event": "subtask_retry_or_dead", "task_id": "retry_to_dead", "subtask_id": "fail_step", "reason": "touch:artifacts/retry/attempt.txt", "next_state": "pending"}
+{"ts": "2026-02-17T03:39:29.083080Z", "event": "subtask_complete", "task_id": "retry_to_dead", "subtask_id": "fail_step", "worker_id": "worker-1", "status": "failed", "state": "pending"}
+{"ts": "2026-02-17T03:39:29.125084Z", "event": "subtask_dispatch", "task_id": "retry_to_dead", "subtask_id": "fail_step", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "parallel"}
+{"ts": "2026-02-17T03:39:29.242715Z", "event": "subtask_retry_or_dead", "task_id": "retry_to_dead", "subtask_id": "fail_step", "reason": "touch:artifacts/retry/attempt.txt", "next_state": "dead"}
+{"ts": "2026-02-17T03:39:29.275400Z", "event": "subtask_complete", "task_id": "retry_to_dead", "subtask_id": "fail_step", "worker_id": "worker-1", "status": "failed", "state": "dead"}
+{"ts": "2026-02-17T03:39:29.317353Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "running", "to": "failed", "reason": "subtasks_dead:fail_step", "iteration": 3}
+{"ts": "2026-02-17T03:39:29.359570Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "failed", "to": "pending", "reason": "retry_scheduled", "iteration": 3, "retries": 1, "max_retries": 1}
+{"ts": "2026-02-17T03:39:29.393171Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "pending", "to": "running", "reason": "claim", "iteration": 4, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:39:29.460228Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "running", "to": "failed", "reason": "subtasks_dead:fail_step", "iteration": 4}
+{"ts": "2026-02-17T03:39:29.493844Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "failed", "to": "dead", "reason": "retry_scheduled", "iteration": 4, "retries": 2, "max_retries": 1}
+{"ts": "2026-02-17T03:41:08.861453Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "pending", "to": "running", "reason": "claim", "iteration": 3, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:41:08.936917Z", "event": "subtask_dispatch", "task_id": "retry_to_dead", "subtask_id": "fail_step", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:41:09.034283Z", "event": "subtask_retry_or_dead", "task_id": "retry_to_dead", "subtask_id": "fail_step", "reason": "touch:artifacts/retry/attempt.txt", "next_state": "pending"}
+{"ts": "2026-02-17T03:41:09.061834Z", "event": "subtask_complete", "task_id": "retry_to_dead", "subtask_id": "fail_step", "worker_id": "worker-1", "status": "failed", "state": "pending"}
+{"ts": "2026-02-17T03:41:09.095404Z", "event": "subtask_dispatch", "task_id": "retry_to_dead", "subtask_id": "fail_step", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:41:09.182961Z", "event": "subtask_retry_or_dead", "task_id": "retry_to_dead", "subtask_id": "fail_step", "reason": "touch:artifacts/retry/attempt.txt", "next_state": "dead"}
+{"ts": "2026-02-17T03:41:09.212417Z", "event": "subtask_complete", "task_id": "retry_to_dead", "subtask_id": "fail_step", "worker_id": "worker-1", "status": "failed", "state": "dead"}
+{"ts": "2026-02-17T03:41:09.245996Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "running", "to": "failed", "reason": "subtasks_dead:fail_step", "iteration": 3}
+{"ts": "2026-02-17T03:41:09.271523Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "failed", "to": "pending", "reason": "retry_scheduled", "iteration": 3, "retries": 1, "max_retries": 1}
+{"ts": "2026-02-17T03:41:09.305267Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "pending", "to": "running", "reason": "claim", "iteration": 4, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:41:09.372331Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "running", "to": "failed", "reason": "subtasks_dead:fail_step", "iteration": 4}
+{"ts": "2026-02-17T03:41:09.405927Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "failed", "to": "dead", "reason": "retry_scheduled", "iteration": 4, "retries": 2, "max_retries": 1}
+{"ts": "2026-02-17T03:41:16.403329Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "pending", "to": "running", "reason": "claim", "iteration": 3, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:41:16.470365Z", "event": "subtask_dispatch", "task_id": "retry_to_dead", "subtask_id": "fail_step", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "parallel"}
+{"ts": "2026-02-17T03:41:16.563677Z", "event": "subtask_retry_or_dead", "task_id": "retry_to_dead", "subtask_id": "fail_step", "reason": "touch:artifacts/retry/attempt.txt", "next_state": "pending"}
+{"ts": "2026-02-17T03:41:16.595422Z", "event": "subtask_complete", "task_id": "retry_to_dead", "subtask_id": "fail_step", "worker_id": "worker-1", "status": "failed", "state": "pending"}
+{"ts": "2026-02-17T03:41:16.629016Z", "event": "subtask_dispatch", "task_id": "retry_to_dead", "subtask_id": "fail_step", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "parallel"}
+{"ts": "2026-02-17T03:41:16.715716Z", "event": "subtask_retry_or_dead", "task_id": "retry_to_dead", "subtask_id": "fail_step", "reason": "touch:artifacts/retry/attempt.txt", "next_state": "dead"}
+{"ts": "2026-02-17T03:41:16.745991Z", "event": "subtask_complete", "task_id": "retry_to_dead", "subtask_id": "fail_step", "worker_id": "worker-1", "status": "failed", "state": "dead"}
+{"ts": "2026-02-17T03:41:16.779566Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "running", "to": "failed", "reason": "subtasks_dead:fail_step", "iteration": 3}
+{"ts": "2026-02-17T03:41:16.813535Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "failed", "to": "pending", "reason": "retry_scheduled", "iteration": 3, "retries": 1, "max_retries": 1}
+{"ts": "2026-02-17T03:41:16.846709Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "pending", "to": "running", "reason": "claim", "iteration": 4, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:41:16.914250Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "running", "to": "failed", "reason": "subtasks_dead:fail_step", "iteration": 4}
+{"ts": "2026-02-17T03:41:16.947831Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "failed", "to": "dead", "reason": "retry_scheduled", "iteration": 4, "retries": 2, "max_retries": 1}

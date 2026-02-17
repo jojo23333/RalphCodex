@@ -1,0 +1,8 @@
+{"ts": "2026-02-17T03:40:05.776219Z", "event": "state_transition", "task_id": "example_simple", "from": "pending", "to": "running", "reason": "claim", "iteration": 1, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:40:05.843664Z", "event": "subtask_dispatch", "task_id": "example_simple", "subtask_id": "example_simple_step", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:40:27.096665Z", "event": "subtask_complete", "task_id": "example_simple", "subtask_id": "example_simple_step", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:40:27.130674Z", "event": "state_transition", "task_id": "example_simple", "from": "running", "to": "done", "reason": "verify_completion_passed", "iteration": 1, "verify_report": "logs/verify/example_simple.json"}
+{"ts": "2026-02-17T03:41:20.680277Z", "event": "state_transition", "task_id": "example_simple", "from": "pending", "to": "running", "reason": "claim", "iteration": 1, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:41:20.747786Z", "event": "subtask_dispatch", "task_id": "example_simple", "subtask_id": "example_simple_step", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:41:39.084535Z", "event": "subtask_complete", "task_id": "example_simple", "subtask_id": "example_simple_step", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:41:39.126929Z", "event": "state_transition", "task_id": "example_simple", "from": "running", "to": "done", "reason": "verify_completion_passed", "iteration": 1, "verify_report": "logs/verify/example_simple.json"}

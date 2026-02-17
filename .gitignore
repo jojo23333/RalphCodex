@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.ralph/context_packs/*.json
+.ralph/runtime/last_stop_reason.json
+.ralph/runtime/worktrees/
+.ralph/logs/*.jsonl
+.ralph/logs/tasks/*.jsonl
+.ralph/logs/workers/*.jsonl
+.ralph/logs/workers/*.json
+.ralph/logs/verify/*.json
+.ralph/reports/*.json
+.ralph/reports/*.md
+.ralph/reports/*.diff
+.child_last_message.json
+.demo*

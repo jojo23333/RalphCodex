@@ -1,0 +1,13 @@
+{
+  "status": "done",
+  "changed_files": [
+    "artifacts/parallel/model_a.txt"
+  ],
+  "patch_summary": "write_file:artifacts/parallel/model_a.txt; sleep:0.3",
+  "test_commands": [
+    "test -f artifacts/parallel/model_a.txt"
+  ],
+  "test_results": "mock actions completed",
+  "risks": [],
+  "next_actions": []
+}

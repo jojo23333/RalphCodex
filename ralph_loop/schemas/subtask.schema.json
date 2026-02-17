@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "subtask.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "subtask_id",
+    "parent_task_id",
+    "objective",
+    "depends_on",
+    "scope_allowlist",
+    "scope_denylist",
+    "constraints",
+    "acceptance_tests",
+    "timeout_sec",
+    "max_retries",
+    "retries",
+    "state",
+    "worker_id",
+    "context_pack_id",
+    "context_pack_version",
+    "write_targets"
+  ],
+  "properties": {
+    "subtask_id": { "type": "string", "minLength": 1 },
+    "parent_task_id": { "type": "string", "minLength": 1 },
+    "objective": { "type": "string", "minLength": 1 },
+    "depends_on": { "type": "array", "items": { "type": "string" } },
+    "scope_allowlist": { "type": "array", "items": { "type": "string" } },
+    "scope_denylist": { "type": "array", "items": { "type": "string" } },
+    "constraints": { "type": "array", "items": { "type": "string" } },
+    "acceptance_tests": { "type": "array", "items": { "type": "string" } },
+    "timeout_sec": { "type": "integer", "minimum": 1 },
+    "max_retries": { "type": "integer", "minimum": 0 },
+    "retries": { "type": "integer", "minimum": 0 },
+    "state": {
+      "type": "string",
+      "enum": ["pending", "running", "done", "failed", "dead"]
+    },
+    "worker_id": { "type": ["string", "null"] },
+    "context_pack_id": { "type": ["string", "null"] },
+    "context_pack_version": { "type": "integer", "minimum": 1 },
+    "write_targets": { "type": "array", "items": { "type": "string" } },
+    "mock_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["type"],
+        "properties": {
+          "type": { "type": "string" },
+          "path": { "type": "string" },
+          "content": { "type": "string" },
+          "append": { "type": "boolean" },
+          "seconds": { "type": "number", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

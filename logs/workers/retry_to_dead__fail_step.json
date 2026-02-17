@@ -1,0 +1,13 @@
+{
+  "status": "done",
+  "changed_files": [
+    "artifacts/retry/attempt.txt"
+  ],
+  "patch_summary": "touch:artifacts/retry/attempt.txt",
+  "test_commands": [
+    "false"
+  ],
+  "test_results": "mock actions completed",
+  "risks": [],
+  "next_actions": []
+}

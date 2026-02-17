@@ -1,0 +1,403 @@
+{
+  "meta": {
+    "version": 1,
+    "updated_at": "2026-02-17T03:42:56.173856Z"
+  },
+  "tasks": [
+    {
+      "task_id": "single_thread_sequential",
+      "title": "Sequential smoke task",
+      "state": "pending",
+      "objective": "Execute three dependent subtasks sequentially and create final artifact.",
+      "acceptance_criteria": [
+        "All three sequential artifacts exist",
+        "Final file contains complete"
+      ],
+      "max_retries": 1,
+      "retries": 0,
+      "timeout_sec": 120,
+      "requires_plan": true,
+      "auto_approve_plan": true,
+      "priority": 100,
+      "depends_on": [],
+      "verify": {
+        "required_files": [
+          "artifacts/sequential/step1.txt",
+          "artifacts/sequential/step2.txt",
+          "artifacts/sequential/final.txt"
+        ],
+        "test_commands": [
+          "test -f artifacts/sequential/final.txt"
+        ],
+        "assertions": [
+          {
+            "type": "file_contains",
+            "file": "artifacts/sequential/final.txt",
+            "text": "complete"
+          }
+        ]
+      },
+      "plan_artifact_path": null,
+      "last_error": null,
+      "claimed_by": null,
+      "claimed_at": null,
+      "updated_at": "2026-02-17T00:00:00Z",
+      "subtasks": [
+        {
+          "subtask_id": "seq_step_1",
+          "parent_task_id": "single_thread_sequential",
+          "objective": "Create step1 marker.",
+          "depends_on": [],
+          "scope_allowlist": [
+            "artifacts/sequential/step1.txt"
+          ],
+          "scope_denylist": [],
+          "constraints": [
+            "write one file"
+          ],
+          "acceptance_tests": [
+            "test -f artifacts/sequential/step1.txt"
+          ],
+          "timeout_sec": 60,
+          "max_retries": 1,
+          "retries": 0,
+          "state": "pending",
+          "worker_id": null,
+          "context_pack_id": null,
+          "context_pack_version": 1,
+          "write_targets": [
+            "artifacts/sequential/step1.txt"
+          ],
+          "mock_actions": [
+            {
+              "type": "write_file",
+              "path": "artifacts/sequential/step1.txt",
+              "content": "step1\n"
+            }
+          ]
+        },
+        {
+          "subtask_id": "seq_step_2",
+          "parent_task_id": "single_thread_sequential",
+          "objective": "Create step2 marker.",
+          "depends_on": [
+            "seq_step_1"
+          ],
+          "scope_allowlist": [
+            "artifacts/sequential/step2.txt"
+          ],
+          "scope_denylist": [],
+          "constraints": [
+            "write one file"
+          ],
+          "acceptance_tests": [
+            "test -f artifacts/sequential/step2.txt"
+          ],
+          "timeout_sec": 60,
+          "max_retries": 1,
+          "retries": 0,
+          "state": "pending",
+          "worker_id": null,
+          "context_pack_id": null,
+          "context_pack_version": 1,
+          "write_targets": [
+            "artifacts/sequential/step2.txt"
+          ],
+          "mock_actions": [
+            {
+              "type": "write_file",
+              "path": "artifacts/sequential/step2.txt",
+              "content": "step2\n"
+            }
+          ]
+        },
+        {
+          "subtask_id": "seq_step_3",
+          "parent_task_id": "single_thread_sequential",
+          "objective": "Create final marker.",
+          "depends_on": [
+            "seq_step_2"
+          ],
+          "scope_allowlist": [
+            "artifacts/sequential/final.txt"
+          ],
+          "scope_denylist": [],
+          "constraints": [
+            "write one file"
+          ],
+          "acceptance_tests": [
+            "test -f artifacts/sequential/final.txt"
+          ],
+          "timeout_sec": 60,
+          "max_retries": 1,
+          "retries": 0,
+          "state": "pending",
+          "worker_id": null,
+          "context_pack_id": null,
+          "context_pack_version": 1,
+          "write_targets": [
+            "artifacts/sequential/final.txt"
+          ],
+          "mock_actions": [
+            {
+              "type": "write_file",
+              "path": "artifacts/sequential/final.txt",
+              "content": "complete\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task_id": "parallel_branching",
+      "title": "Parallel branching task",
+      "state": "pending",
+      "objective": "Run one prep subtask, two parallel branches, then one aggregation subtask.",
+      "acceptance_criteria": [
+        "prep and branch artifacts exist",
+        "ensemble artifact exists"
+      ],
+      "max_retries": 1,
+      "retries": 0,
+      "timeout_sec": 180,
+      "requires_plan": true,
+      "auto_approve_plan": true,
+      "priority": 90,
+      "depends_on": [],
+      "verify": {
+        "required_files": [
+          "artifacts/parallel/prep.txt",
+          "artifacts/parallel/model_a.txt",
+          "artifacts/parallel/model_b.txt",
+          "artifacts/parallel/ensemble.txt"
+        ],
+        "test_commands": [
+          "test -f artifacts/parallel/ensemble.txt"
+        ],
+        "assertions": [
+          {
+            "type": "file_contains",
+            "file": "artifacts/parallel/ensemble.txt",
+            "text": "ensemble"
+          }
+        ]
+      },
+      "plan_artifact_path": null,
+      "last_error": null,
+      "claimed_by": null,
+      "claimed_at": null,
+      "updated_at": "2026-02-17T00:00:00Z",
+      "subtasks": [
+        {
+          "subtask_id": "par_step_1_prep",
+          "parent_task_id": "parallel_branching",
+          "objective": "Create prep artifact.",
+          "depends_on": [],
+          "scope_allowlist": [
+            "artifacts/parallel/prep.txt"
+          ],
+          "scope_denylist": [],
+          "constraints": [
+            "write prep"
+          ],
+          "acceptance_tests": [
+            "test -f artifacts/parallel/prep.txt"
+          ],
+          "timeout_sec": 60,
+          "max_retries": 1,
+          "retries": 0,
+          "state": "pending",
+          "worker_id": null,
+          "context_pack_id": null,
+          "context_pack_version": 1,
+          "write_targets": [
+            "artifacts/parallel/prep.txt"
+          ],
+          "mock_actions": [
+            {
+              "type": "write_file",
+              "path": "artifacts/parallel/prep.txt",
+              "content": "prep\n"
+            }
+          ]
+        },
+        {
+          "subtask_id": "par_step_2_model_a",
+          "parent_task_id": "parallel_branching",
+          "objective": "Create branch model A artifact.",
+          "depends_on": [
+            "par_step_1_prep"
+          ],
+          "scope_allowlist": [
+            "artifacts/parallel/model_a.txt"
+          ],
+          "scope_denylist": [],
+          "constraints": [
+            "write branch a"
+          ],
+          "acceptance_tests": [
+            "test -f artifacts/parallel/model_a.txt"
+          ],
+          "timeout_sec": 60,
+          "max_retries": 1,
+          "retries": 0,
+          "state": "pending",
+          "worker_id": null,
+          "context_pack_id": null,
+          "context_pack_version": 1,
+          "write_targets": [
+            "artifacts/parallel/model_a.txt"
+          ],
+          "mock_actions": [
+            {
+              "type": "write_file",
+              "path": "artifacts/parallel/model_a.txt",
+              "content": "model_a\n"
+            },
+            {
+              "type": "sleep",
+              "seconds": 0.3
+            }
+          ]
+        },
+        {
+          "subtask_id": "par_step_3_model_b",
+          "parent_task_id": "parallel_branching",
+          "objective": "Create branch model B artifact.",
+          "depends_on": [
+            "par_step_1_prep"
+          ],
+          "scope_allowlist": [
+            "artifacts/parallel/model_b.txt"
+          ],
+          "scope_denylist": [],
+          "constraints": [
+            "write branch b"
+          ],
+          "acceptance_tests": [
+            "test -f artifacts/parallel/model_b.txt"
+          ],
+          "timeout_sec": 60,
+          "max_retries": 1,
+          "retries": 0,
+          "state": "pending",
+          "worker_id": null,
+          "context_pack_id": null,
+          "context_pack_version": 1,
+          "write_targets": [
+            "artifacts/parallel/model_b.txt"
+          ],
+          "mock_actions": [
+            {
+              "type": "write_file",
+              "path": "artifacts/parallel/model_b.txt",
+              "content": "model_b\n"
+            },
+            {
+              "type": "sleep",
+              "seconds": 0.3
+            }
+          ]
+        },
+        {
+          "subtask_id": "par_step_4_ensemble",
+          "parent_task_id": "parallel_branching",
+          "objective": "Aggregate branch outputs.",
+          "depends_on": [
+            "par_step_2_model_a",
+            "par_step_3_model_b"
+          ],
+          "scope_allowlist": [
+            "artifacts/parallel/ensemble.txt"
+          ],
+          "scope_denylist": [],
+          "constraints": [
+            "write ensemble"
+          ],
+          "acceptance_tests": [
+            "test -f artifacts/parallel/ensemble.txt"
+          ],
+          "timeout_sec": 60,
+          "max_retries": 1,
+          "retries": 0,
+          "state": "pending",
+          "worker_id": null,
+          "context_pack_id": null,
+          "context_pack_version": 1,
+          "write_targets": [
+            "artifacts/parallel/ensemble.txt"
+          ],
+          "mock_actions": [
+            {
+              "type": "write_file",
+              "path": "artifacts/parallel/ensemble.txt",
+              "content": "ensemble\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task_id": "retry_to_dead",
+      "title": "Retry exhaustion task",
+      "state": "pending",
+      "objective": "Force failure to validate retry and dead transition.",
+      "acceptance_criteria": [
+        "Task transitions to dead after retries exhausted"
+      ],
+      "max_retries": 1,
+      "retries": 0,
+      "timeout_sec": 60,
+      "requires_plan": false,
+      "auto_approve_plan": true,
+      "priority": 10,
+      "depends_on": [],
+      "verify": {
+        "required_files": [
+          "artifacts/never_created.txt"
+        ],
+        "test_commands": [],
+        "assertions": []
+      },
+      "plan_artifact_path": null,
+      "last_error": null,
+      "claimed_by": null,
+      "claimed_at": null,
+      "updated_at": "2026-02-17T00:00:00Z",
+      "subtasks": [
+        {
+          "subtask_id": "fail_step",
+          "parent_task_id": "retry_to_dead",
+          "objective": "Run a failing command.",
+          "depends_on": [],
+          "scope_allowlist": [
+            "artifacts/retry"
+          ],
+          "scope_denylist": [],
+          "constraints": [
+            "must fail"
+          ],
+          "acceptance_tests": [
+            "false"
+          ],
+          "timeout_sec": 30,
+          "max_retries": 1,
+          "retries": 0,
+          "state": "pending",
+          "worker_id": null,
+          "context_pack_id": null,
+          "context_pack_version": 1,
+          "write_targets": [
+            "artifacts/retry"
+          ],
+          "mock_actions": [
+            {
+              "type": "touch",
+              "path": "artifacts/retry/attempt.txt"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

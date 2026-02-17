@@ -1,0 +1,51 @@
+{
+  "task_id": "example_simple",
+  "title": "Example simple one-step task",
+  "state": "pending",
+  "objective": "Create a single artifact file.",
+  "acceptance_criteria": ["artifact exists"],
+  "max_retries": 1,
+  "retries": 0,
+  "timeout_sec": 60,
+  "requires_plan": false,
+  "auto_approve_plan": true,
+  "priority": 50,
+  "depends_on": [],
+  "verify": {
+    "required_files": ["artifacts/example/simple.txt"],
+    "test_commands": ["test -f artifacts/example/simple.txt"],
+    "assertions": []
+  },
+  "plan_artifact_path": null,
+  "last_error": null,
+  "claimed_by": null,
+  "claimed_at": null,
+  "updated_at": "2026-02-17T00:00:00Z",
+  "subtasks": [
+    {
+      "subtask_id": "example_simple_step",
+      "parent_task_id": "example_simple",
+      "objective": "Create example file.",
+      "depends_on": [],
+      "scope_allowlist": ["artifacts/example/simple.txt"],
+      "scope_denylist": [],
+      "constraints": ["bounded write"],
+      "acceptance_tests": ["test -f artifacts/example/simple.txt"],
+      "timeout_sec": 30,
+      "max_retries": 1,
+      "retries": 0,
+      "state": "pending",
+      "worker_id": null,
+      "context_pack_id": null,
+      "context_pack_version": 1,
+      "write_targets": ["artifacts/example/simple.txt"],
+      "mock_actions": [
+        {
+          "type": "write_file",
+          "path": "artifacts/example/simple.txt",
+          "content": "ok\n"
+        }
+      ]
+    }
+  ]
+}

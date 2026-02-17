@@ -1,0 +1,13 @@
+{
+  "status": "done",
+  "changed_files": [
+    "artifacts/parallel/ensemble.txt"
+  ],
+  "patch_summary": "write_file:artifacts/parallel/ensemble.txt",
+  "test_commands": [
+    "test -f artifacts/parallel/ensemble.txt"
+  ],
+  "test_results": "mock actions completed",
+  "risks": [],
+  "next_actions": []
+}

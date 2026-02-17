@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling>=1.24.2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ralph-loop"
+version = "0.2.0"
+description = "Codex meta-wrapper multi-agent orchestrator"
+requires-python = ">=3.11"
+dependencies = [
+  "jsonschema>=4.21.1"
+]
+readme = "README.md"
+
+[project.scripts]
+ralph = "ralph_loop.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["ralph_loop"]
+
+[tool.hatch.build]
+include = [
+  "ralph_loop/schemas/*.json",
+]

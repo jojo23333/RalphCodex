@@ -1,0 +1,167 @@
+{"ts": "2026-02-17T03:38:59.457030Z", "event": "seed", "source": "tasks/seed_tasks.json", "count": 3}
+{"ts": "2026-02-17T03:39:15.488595Z", "event": "orchestrator_start", "config": {"workers": 1, "agent_mode": "mock", "agent_cmd": "codex", "drift_interval": 5, "stop": {"max_iterations": 10, "max_tokens": 0, "max_runtime_minutes": 5, "max_budget": 0.0}}}
+{"ts": "2026-02-17T03:39:15.519826Z", "event": "state_transition", "task_id": "single_thread_sequential", "from": "pending", "to": "running", "reason": "claim", "iteration": 1, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:39:15.561829Z", "event": "plan_generated", "task_id": "single_thread_sequential", "plan_artifact_path": "plans/single_thread_sequential.md", "auto_approve": true, "iteration": 1}
+{"ts": "2026-02-17T03:39:15.646045Z", "event": "subtask_dispatch", "task_id": "single_thread_sequential", "subtask_id": "seq_step_1", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:39:15.779186Z", "event": "subtask_complete", "task_id": "single_thread_sequential", "subtask_id": "seq_step_1", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:39:15.821112Z", "event": "subtask_dispatch", "task_id": "single_thread_sequential", "subtask_id": "seq_step_2", "deps": ["seq_step_1"], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:39:15.954673Z", "event": "subtask_complete", "task_id": "single_thread_sequential", "subtask_id": "seq_step_2", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:39:15.988337Z", "event": "subtask_dispatch", "task_id": "single_thread_sequential", "subtask_id": "seq_step_3", "deps": ["seq_step_2"], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:39:16.146819Z", "event": "subtask_complete", "task_id": "single_thread_sequential", "subtask_id": "seq_step_3", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:39:16.188797Z", "event": "state_transition", "task_id": "single_thread_sequential", "from": "running", "to": "done", "reason": "verify_completion_passed", "iteration": 1, "verify_report": "logs/verify/single_thread_sequential.json"}
+{"ts": "2026-02-17T03:39:16.231149Z", "event": "state_transition", "task_id": "parallel_branching", "from": "pending", "to": "running", "reason": "claim", "iteration": 2, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:39:16.272557Z", "event": "plan_generated", "task_id": "parallel_branching", "plan_artifact_path": "plans/parallel_branching.md", "auto_approve": true, "iteration": 2}
+{"ts": "2026-02-17T03:39:16.356829Z", "event": "subtask_dispatch", "task_id": "parallel_branching", "subtask_id": "par_step_1_prep", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:39:16.489914Z", "event": "subtask_complete", "task_id": "parallel_branching", "subtask_id": "par_step_1_prep", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:39:16.531953Z", "event": "subtask_dispatch", "task_id": "parallel_branching", "subtask_id": "par_step_2_model_a", "deps": ["par_step_1_prep"], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:39:17.007091Z", "event": "subtask_complete", "task_id": "parallel_branching", "subtask_id": "par_step_2_model_a", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:39:17.049940Z", "event": "subtask_dispatch", "task_id": "parallel_branching", "subtask_id": "par_step_3_model_b", "deps": ["par_step_1_prep"], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:39:17.499651Z", "event": "subtask_complete", "task_id": "parallel_branching", "subtask_id": "par_step_3_model_b", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:39:17.541954Z", "event": "subtask_dispatch", "task_id": "parallel_branching", "subtask_id": "par_step_4_ensemble", "deps": ["par_step_2_model_a", "par_step_3_model_b"], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:39:17.675041Z", "event": "subtask_complete", "task_id": "parallel_branching", "subtask_id": "par_step_4_ensemble", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:39:17.708710Z", "event": "state_transition", "task_id": "parallel_branching", "from": "running", "to": "done", "reason": "verify_completion_passed", "iteration": 2, "verify_report": "logs/verify/parallel_branching.json"}
+{"ts": "2026-02-17T03:39:17.750952Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "pending", "to": "running", "reason": "claim", "iteration": 3, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:39:17.834708Z", "event": "subtask_dispatch", "task_id": "retry_to_dead", "subtask_id": "fail_step", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:39:17.928073Z", "event": "subtask_retry_or_dead", "task_id": "retry_to_dead", "subtask_id": "fail_step", "reason": "touch:artifacts/retry/attempt.txt", "next_state": "pending"}
+{"ts": "2026-02-17T03:39:17.967926Z", "event": "subtask_complete", "task_id": "retry_to_dead", "subtask_id": "fail_step", "worker_id": "worker-1", "status": "failed", "state": "pending"}
+{"ts": "2026-02-17T03:39:18.010056Z", "event": "subtask_dispatch", "task_id": "retry_to_dead", "subtask_id": "fail_step", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:39:18.102263Z", "event": "subtask_retry_or_dead", "task_id": "retry_to_dead", "subtask_id": "fail_step", "reason": "touch:artifacts/retry/attempt.txt", "next_state": "dead"}
+{"ts": "2026-02-17T03:39:18.135143Z", "event": "subtask_complete", "task_id": "retry_to_dead", "subtask_id": "fail_step", "worker_id": "worker-1", "status": "failed", "state": "dead"}
+{"ts": "2026-02-17T03:39:18.177097Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "running", "to": "failed", "reason": "subtasks_dead:fail_step", "iteration": 3}
+{"ts": "2026-02-17T03:39:18.219305Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "failed", "to": "pending", "reason": "retry_scheduled", "iteration": 3, "retries": 1, "max_retries": 1}
+{"ts": "2026-02-17T03:39:18.260819Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "pending", "to": "running", "reason": "claim", "iteration": 4, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:39:18.344998Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "running", "to": "failed", "reason": "subtasks_dead:fail_step", "iteration": 4}
+{"ts": "2026-02-17T03:39:18.386886Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "failed", "to": "dead", "reason": "retry_scheduled", "iteration": 4, "retries": 2, "max_retries": 1}
+{"ts": "2026-02-17T03:39:18.388959Z", "event": "stop", "reason": "queue_empty", "iterations": 4}
+{"ts": "2026-02-17T03:39:27.076090Z", "event": "seed", "source": "tasks/seed_tasks.json", "count": 3}
+{"ts": "2026-02-17T03:39:27.166045Z", "event": "orchestrator_start", "config": {"workers": 3, "agent_mode": "mock", "agent_cmd": "codex", "drift_interval": 5, "stop": {"max_iterations": 10, "max_tokens": 0, "max_runtime_minutes": 5, "max_budget": 0.0}}}
+{"ts": "2026-02-17T03:39:27.201256Z", "event": "state_transition", "task_id": "single_thread_sequential", "from": "pending", "to": "running", "reason": "claim", "iteration": 1, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:39:27.243325Z", "event": "plan_generated", "task_id": "single_thread_sequential", "plan_artifact_path": "plans/single_thread_sequential.md", "auto_approve": true, "iteration": 1}
+{"ts": "2026-02-17T03:39:27.327450Z", "event": "subtask_dispatch", "task_id": "single_thread_sequential", "subtask_id": "seq_step_1", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "parallel"}
+{"ts": "2026-02-17T03:39:27.460576Z", "event": "subtask_complete", "task_id": "single_thread_sequential", "subtask_id": "seq_step_1", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:39:27.494188Z", "event": "subtask_dispatch", "task_id": "single_thread_sequential", "subtask_id": "seq_step_2", "deps": ["seq_step_1"], "ready_set_size": 1, "worker_id": "worker-1", "decision": "parallel"}
+{"ts": "2026-02-17T03:39:27.611059Z", "event": "subtask_complete", "task_id": "single_thread_sequential", "subtask_id": "seq_step_2", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:39:27.644607Z", "event": "subtask_dispatch", "task_id": "single_thread_sequential", "subtask_id": "seq_step_3", "deps": ["seq_step_2"], "ready_set_size": 1, "worker_id": "worker-1", "decision": "parallel"}
+{"ts": "2026-02-17T03:39:27.761617Z", "event": "subtask_complete", "task_id": "single_thread_sequential", "subtask_id": "seq_step_3", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:39:27.803629Z", "event": "state_transition", "task_id": "single_thread_sequential", "from": "running", "to": "done", "reason": "verify_completion_passed", "iteration": 1, "verify_report": "logs/verify/single_thread_sequential.json"}
+{"ts": "2026-02-17T03:39:27.837720Z", "event": "state_transition", "task_id": "parallel_branching", "from": "pending", "to": "running", "reason": "claim", "iteration": 2, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:39:27.879044Z", "event": "plan_generated", "task_id": "parallel_branching", "plan_artifact_path": "plans/parallel_branching.md", "auto_approve": true, "iteration": 2}
+{"ts": "2026-02-17T03:39:27.955439Z", "event": "subtask_dispatch", "task_id": "parallel_branching", "subtask_id": "par_step_1_prep", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "parallel"}
+{"ts": "2026-02-17T03:39:28.088536Z", "event": "subtask_complete", "task_id": "parallel_branching", "subtask_id": "par_step_1_prep", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:39:28.122153Z", "event": "subtask_dispatch", "task_id": "parallel_branching", "subtask_id": "par_step_2_model_a", "deps": ["par_step_1_prep"], "ready_set_size": 2, "worker_id": "worker-1", "decision": "parallel"}
+{"ts": "2026-02-17T03:39:28.172264Z", "event": "subtask_dispatch", "task_id": "parallel_branching", "subtask_id": "par_step_3_model_b", "deps": ["par_step_1_prep"], "ready_set_size": 2, "worker_id": "worker-2", "decision": "parallel"}
+{"ts": "2026-02-17T03:39:28.589561Z", "event": "subtask_complete", "task_id": "parallel_branching", "subtask_id": "par_step_2_model_a", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:39:28.623208Z", "event": "subtask_complete", "task_id": "parallel_branching", "subtask_id": "par_step_3_model_b", "worker_id": "worker-2", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:39:28.665525Z", "event": "subtask_dispatch", "task_id": "parallel_branching", "subtask_id": "par_step_4_ensemble", "deps": ["par_step_2_model_a", "par_step_3_model_b"], "ready_set_size": 1, "worker_id": "worker-1", "decision": "parallel"}
+{"ts": "2026-02-17T03:39:28.790284Z", "event": "subtask_complete", "task_id": "parallel_branching", "subtask_id": "par_step_4_ensemble", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:39:28.832252Z", "event": "state_transition", "task_id": "parallel_branching", "from": "running", "to": "done", "reason": "verify_completion_passed", "iteration": 2, "verify_report": "logs/verify/parallel_branching.json"}
+{"ts": "2026-02-17T03:39:28.874097Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "pending", "to": "running", "reason": "claim", "iteration": 3, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:39:28.958260Z", "event": "subtask_dispatch", "task_id": "retry_to_dead", "subtask_id": "fail_step", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "parallel"}
+{"ts": "2026-02-17T03:39:29.052019Z", "event": "subtask_retry_or_dead", "task_id": "retry_to_dead", "subtask_id": "fail_step", "reason": "touch:artifacts/retry/attempt.txt", "next_state": "pending"}
+{"ts": "2026-02-17T03:39:29.083080Z", "event": "subtask_complete", "task_id": "retry_to_dead", "subtask_id": "fail_step", "worker_id": "worker-1", "status": "failed", "state": "pending"}
+{"ts": "2026-02-17T03:39:29.125084Z", "event": "subtask_dispatch", "task_id": "retry_to_dead", "subtask_id": "fail_step", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "parallel"}
+{"ts": "2026-02-17T03:39:29.242715Z", "event": "subtask_retry_or_dead", "task_id": "retry_to_dead", "subtask_id": "fail_step", "reason": "touch:artifacts/retry/attempt.txt", "next_state": "dead"}
+{"ts": "2026-02-17T03:39:29.275400Z", "event": "subtask_complete", "task_id": "retry_to_dead", "subtask_id": "fail_step", "worker_id": "worker-1", "status": "failed", "state": "dead"}
+{"ts": "2026-02-17T03:39:29.317353Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "running", "to": "failed", "reason": "subtasks_dead:fail_step", "iteration": 3}
+{"ts": "2026-02-17T03:39:29.359570Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "failed", "to": "pending", "reason": "retry_scheduled", "iteration": 3, "retries": 1, "max_retries": 1}
+{"ts": "2026-02-17T03:39:29.393171Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "pending", "to": "running", "reason": "claim", "iteration": 4, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:39:29.460228Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "running", "to": "failed", "reason": "subtasks_dead:fail_step", "iteration": 4}
+{"ts": "2026-02-17T03:39:29.493844Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "failed", "to": "dead", "reason": "retry_scheduled", "iteration": 4, "retries": 2, "max_retries": 1}
+{"ts": "2026-02-17T03:39:29.495952Z", "event": "stop", "reason": "queue_empty", "iterations": 4}
+{"ts": "2026-02-17T03:40:05.650991Z", "event": "seed", "source": "tasks/examples/task_simple_edit.json", "count": 1}
+{"ts": "2026-02-17T03:40:05.740672Z", "event": "orchestrator_start", "config": {"workers": 1, "agent_mode": "codex", "agent_cmd": "codex", "drift_interval": 5, "stop": {"max_iterations": 3, "max_tokens": 0, "max_runtime_minutes": 5, "max_budget": 0.0}}}
+{"ts": "2026-02-17T03:40:05.776219Z", "event": "state_transition", "task_id": "example_simple", "from": "pending", "to": "running", "reason": "claim", "iteration": 1, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:40:05.843664Z", "event": "subtask_dispatch", "task_id": "example_simple", "subtask_id": "example_simple_step", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:40:27.096665Z", "event": "subtask_complete", "task_id": "example_simple", "subtask_id": "example_simple_step", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:40:27.130674Z", "event": "state_transition", "task_id": "example_simple", "from": "running", "to": "done", "reason": "verify_completion_passed", "iteration": 1, "verify_report": "logs/verify/example_simple.json"}
+{"ts": "2026-02-17T03:40:27.132837Z", "event": "stop", "reason": "queue_empty", "iterations": 1}
+{"ts": "2026-02-17T03:41:06.544827Z", "event": "seed", "source": "tasks/seed_tasks.json", "count": 3}
+{"ts": "2026-02-17T03:41:06.635301Z", "event": "orchestrator_start", "config": {"workers": 1, "agent_mode": "mock", "agent_cmd": "codex", "drift_interval": 5, "stop": {"max_iterations": 10, "max_tokens": 0, "max_runtime_minutes": 5, "max_budget": 0.0}}}
+{"ts": "2026-02-17T03:41:06.670120Z", "event": "state_transition", "task_id": "single_thread_sequential", "from": "pending", "to": "running", "reason": "claim", "iteration": 1, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:41:06.712150Z", "event": "plan_generated", "task_id": "single_thread_sequential", "plan_artifact_path": "plans/single_thread_sequential.md", "auto_approve": true, "iteration": 1}
+{"ts": "2026-02-17T03:41:06.787991Z", "event": "subtask_dispatch", "task_id": "single_thread_sequential", "subtask_id": "seq_step_1", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:41:06.912875Z", "event": "subtask_complete", "task_id": "single_thread_sequential", "subtask_id": "seq_step_1", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:41:06.946382Z", "event": "subtask_dispatch", "task_id": "single_thread_sequential", "subtask_id": "seq_step_2", "deps": ["seq_step_1"], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:41:07.063460Z", "event": "subtask_complete", "task_id": "single_thread_sequential", "subtask_id": "seq_step_2", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:41:07.096987Z", "event": "subtask_dispatch", "task_id": "single_thread_sequential", "subtask_id": "seq_step_3", "deps": ["seq_step_2"], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:41:07.247337Z", "event": "subtask_complete", "task_id": "single_thread_sequential", "subtask_id": "seq_step_3", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:41:07.289381Z", "event": "state_transition", "task_id": "single_thread_sequential", "from": "running", "to": "done", "reason": "verify_completion_passed", "iteration": 1, "verify_report": "logs/verify/single_thread_sequential.json"}
+{"ts": "2026-02-17T03:41:07.323403Z", "event": "state_transition", "task_id": "parallel_branching", "from": "pending", "to": "running", "reason": "claim", "iteration": 2, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:41:07.364827Z", "event": "plan_generated", "task_id": "parallel_branching", "plan_artifact_path": "plans/parallel_branching.md", "auto_approve": true, "iteration": 2}
+{"ts": "2026-02-17T03:41:07.440803Z", "event": "subtask_dispatch", "task_id": "parallel_branching", "subtask_id": "par_step_1_prep", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:41:07.565637Z", "event": "subtask_complete", "task_id": "parallel_branching", "subtask_id": "par_step_1_prep", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:41:07.599226Z", "event": "subtask_dispatch", "task_id": "parallel_branching", "subtask_id": "par_step_2_model_a", "deps": ["par_step_1_prep"], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:41:08.082856Z", "event": "subtask_complete", "task_id": "parallel_branching", "subtask_id": "par_step_2_model_a", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:41:08.125269Z", "event": "subtask_dispatch", "task_id": "parallel_branching", "subtask_id": "par_step_3_model_b", "deps": ["par_step_1_prep"], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:41:08.599952Z", "event": "subtask_complete", "task_id": "parallel_branching", "subtask_id": "par_step_3_model_b", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:41:08.642093Z", "event": "subtask_dispatch", "task_id": "parallel_branching", "subtask_id": "par_step_4_ensemble", "deps": ["par_step_2_model_a", "par_step_3_model_b"], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:41:08.767224Z", "event": "subtask_complete", "task_id": "parallel_branching", "subtask_id": "par_step_4_ensemble", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:41:08.817753Z", "event": "state_transition", "task_id": "parallel_branching", "from": "running", "to": "done", "reason": "verify_completion_passed", "iteration": 2, "verify_report": "logs/verify/parallel_branching.json"}
+{"ts": "2026-02-17T03:41:08.861453Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "pending", "to": "running", "reason": "claim", "iteration": 3, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:41:08.936917Z", "event": "subtask_dispatch", "task_id": "retry_to_dead", "subtask_id": "fail_step", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:41:09.034283Z", "event": "subtask_retry_or_dead", "task_id": "retry_to_dead", "subtask_id": "fail_step", "reason": "touch:artifacts/retry/attempt.txt", "next_state": "pending"}
+{"ts": "2026-02-17T03:41:09.061834Z", "event": "subtask_complete", "task_id": "retry_to_dead", "subtask_id": "fail_step", "worker_id": "worker-1", "status": "failed", "state": "pending"}
+{"ts": "2026-02-17T03:41:09.095404Z", "event": "subtask_dispatch", "task_id": "retry_to_dead", "subtask_id": "fail_step", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:41:09.182961Z", "event": "subtask_retry_or_dead", "task_id": "retry_to_dead", "subtask_id": "fail_step", "reason": "touch:artifacts/retry/attempt.txt", "next_state": "dead"}
+{"ts": "2026-02-17T03:41:09.212417Z", "event": "subtask_complete", "task_id": "retry_to_dead", "subtask_id": "fail_step", "worker_id": "worker-1", "status": "failed", "state": "dead"}
+{"ts": "2026-02-17T03:41:09.245996Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "running", "to": "failed", "reason": "subtasks_dead:fail_step", "iteration": 3}
+{"ts": "2026-02-17T03:41:09.271523Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "failed", "to": "pending", "reason": "retry_scheduled", "iteration": 3, "retries": 1, "max_retries": 1}
+{"ts": "2026-02-17T03:41:09.305267Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "pending", "to": "running", "reason": "claim", "iteration": 4, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:41:09.372331Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "running", "to": "failed", "reason": "subtasks_dead:fail_step", "iteration": 4}
+{"ts": "2026-02-17T03:41:09.405927Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "failed", "to": "dead", "reason": "retry_scheduled", "iteration": 4, "retries": 2, "max_retries": 1}
+{"ts": "2026-02-17T03:41:09.408003Z", "event": "stop", "reason": "queue_empty", "iterations": 4}
+{"ts": "2026-02-17T03:41:14.587798Z", "event": "seed", "source": "tasks/seed_tasks.json", "count": 3}
+{"ts": "2026-02-17T03:41:14.678558Z", "event": "orchestrator_start", "config": {"workers": 3, "agent_mode": "mock", "agent_cmd": "codex", "drift_interval": 5, "stop": {"max_iterations": 10, "max_tokens": 0, "max_runtime_minutes": 5, "max_budget": 0.0}}}
+{"ts": "2026-02-17T03:41:14.713072Z", "event": "state_transition", "task_id": "single_thread_sequential", "from": "pending", "to": "running", "reason": "claim", "iteration": 1, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:41:14.755112Z", "event": "plan_generated", "task_id": "single_thread_sequential", "plan_artifact_path": "plans/single_thread_sequential.md", "auto_approve": true, "iteration": 1}
+{"ts": "2026-02-17T03:41:14.839299Z", "event": "subtask_dispatch", "task_id": "single_thread_sequential", "subtask_id": "seq_step_1", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "parallel"}
+{"ts": "2026-02-17T03:41:14.964098Z", "event": "subtask_complete", "task_id": "single_thread_sequential", "subtask_id": "seq_step_1", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:41:14.997710Z", "event": "subtask_dispatch", "task_id": "single_thread_sequential", "subtask_id": "seq_step_2", "deps": ["seq_step_1"], "ready_set_size": 1, "worker_id": "worker-1", "decision": "parallel"}
+{"ts": "2026-02-17T03:41:15.114781Z", "event": "subtask_complete", "task_id": "single_thread_sequential", "subtask_id": "seq_step_2", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:41:15.148395Z", "event": "subtask_dispatch", "task_id": "single_thread_sequential", "subtask_id": "seq_step_3", "deps": ["seq_step_2"], "ready_set_size": 1, "worker_id": "worker-1", "decision": "parallel"}
+{"ts": "2026-02-17T03:41:15.290347Z", "event": "subtask_complete", "task_id": "single_thread_sequential", "subtask_id": "seq_step_3", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:41:15.332373Z", "event": "state_transition", "task_id": "single_thread_sequential", "from": "running", "to": "done", "reason": "verify_completion_passed", "iteration": 1, "verify_report": "logs/verify/single_thread_sequential.json"}
+{"ts": "2026-02-17T03:41:15.366409Z", "event": "state_transition", "task_id": "parallel_branching", "from": "pending", "to": "running", "reason": "claim", "iteration": 2, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:41:15.407844Z", "event": "plan_generated", "task_id": "parallel_branching", "plan_artifact_path": "plans/parallel_branching.md", "auto_approve": true, "iteration": 2}
+{"ts": "2026-02-17T03:41:15.483820Z", "event": "subtask_dispatch", "task_id": "parallel_branching", "subtask_id": "par_step_1_prep", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "parallel"}
+{"ts": "2026-02-17T03:41:15.616950Z", "event": "subtask_complete", "task_id": "parallel_branching", "subtask_id": "par_step_1_prep", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:41:15.650584Z", "event": "subtask_dispatch", "task_id": "parallel_branching", "subtask_id": "par_step_2_model_a", "deps": ["par_step_1_prep"], "ready_set_size": 2, "worker_id": "worker-1", "decision": "parallel"}
+{"ts": "2026-02-17T03:41:15.709585Z", "event": "subtask_dispatch", "task_id": "parallel_branching", "subtask_id": "par_step_3_model_b", "deps": ["par_step_1_prep"], "ready_set_size": 2, "worker_id": "worker-2", "decision": "parallel"}
+{"ts": "2026-02-17T03:41:16.143325Z", "event": "subtask_complete", "task_id": "parallel_branching", "subtask_id": "par_step_2_model_a", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:41:16.177233Z", "event": "subtask_complete", "task_id": "parallel_branching", "subtask_id": "par_step_3_model_b", "worker_id": "worker-2", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:41:16.210989Z", "event": "subtask_dispatch", "task_id": "parallel_branching", "subtask_id": "par_step_4_ensemble", "deps": ["par_step_2_model_a", "par_step_3_model_b"], "ready_set_size": 1, "worker_id": "worker-1", "decision": "parallel"}
+{"ts": "2026-02-17T03:41:16.327443Z", "event": "subtask_complete", "task_id": "parallel_branching", "subtask_id": "par_step_4_ensemble", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:41:16.369447Z", "event": "state_transition", "task_id": "parallel_branching", "from": "running", "to": "done", "reason": "verify_completion_passed", "iteration": 2, "verify_report": "logs/verify/parallel_branching.json"}
+{"ts": "2026-02-17T03:41:16.403329Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "pending", "to": "running", "reason": "claim", "iteration": 3, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:41:16.470365Z", "event": "subtask_dispatch", "task_id": "retry_to_dead", "subtask_id": "fail_step", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "parallel"}
+{"ts": "2026-02-17T03:41:16.563677Z", "event": "subtask_retry_or_dead", "task_id": "retry_to_dead", "subtask_id": "fail_step", "reason": "touch:artifacts/retry/attempt.txt", "next_state": "pending"}
+{"ts": "2026-02-17T03:41:16.595422Z", "event": "subtask_complete", "task_id": "retry_to_dead", "subtask_id": "fail_step", "worker_id": "worker-1", "status": "failed", "state": "pending"}
+{"ts": "2026-02-17T03:41:16.629016Z", "event": "subtask_dispatch", "task_id": "retry_to_dead", "subtask_id": "fail_step", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "parallel"}
+{"ts": "2026-02-17T03:41:16.715716Z", "event": "subtask_retry_or_dead", "task_id": "retry_to_dead", "subtask_id": "fail_step", "reason": "touch:artifacts/retry/attempt.txt", "next_state": "dead"}
+{"ts": "2026-02-17T03:41:16.745991Z", "event": "subtask_complete", "task_id": "retry_to_dead", "subtask_id": "fail_step", "worker_id": "worker-1", "status": "failed", "state": "dead"}
+{"ts": "2026-02-17T03:41:16.779566Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "running", "to": "failed", "reason": "subtasks_dead:fail_step", "iteration": 3}
+{"ts": "2026-02-17T03:41:16.813535Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "failed", "to": "pending", "reason": "retry_scheduled", "iteration": 3, "retries": 1, "max_retries": 1}
+{"ts": "2026-02-17T03:41:16.846709Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "pending", "to": "running", "reason": "claim", "iteration": 4, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:41:16.914250Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "running", "to": "failed", "reason": "subtasks_dead:fail_step", "iteration": 4}
+{"ts": "2026-02-17T03:41:16.947831Z", "event": "state_transition", "task_id": "retry_to_dead", "from": "failed", "to": "dead", "reason": "retry_scheduled", "iteration": 4, "retries": 2, "max_retries": 1}
+{"ts": "2026-02-17T03:41:16.949960Z", "event": "stop", "reason": "queue_empty", "iterations": 4}
+{"ts": "2026-02-17T03:41:20.555072Z", "event": "seed", "source": "tasks/examples/task_simple_edit.json", "count": 1}
+{"ts": "2026-02-17T03:41:20.646347Z", "event": "orchestrator_start", "config": {"workers": 1, "agent_mode": "codex", "agent_cmd": "codex", "drift_interval": 5, "stop": {"max_iterations": 3, "max_tokens": 0, "max_runtime_minutes": 5, "max_budget": 0.0}}}
+{"ts": "2026-02-17T03:41:20.680277Z", "event": "state_transition", "task_id": "example_simple", "from": "pending", "to": "running", "reason": "claim", "iteration": 1, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:41:20.747786Z", "event": "subtask_dispatch", "task_id": "example_simple", "subtask_id": "example_simple_step", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:41:39.084535Z", "event": "subtask_complete", "task_id": "example_simple", "subtask_id": "example_simple_step", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:41:39.126929Z", "event": "state_transition", "task_id": "example_simple", "from": "running", "to": "done", "reason": "verify_completion_passed", "iteration": 1, "verify_report": "logs/verify/example_simple.json"}
+{"ts": "2026-02-17T03:41:39.129138Z", "event": "stop", "reason": "queue_empty", "iterations": 1}
+{"ts": "2026-02-17T03:41:59.304710Z", "event": "seed", "source": "tasks/seed_tasks.json", "count": 3}
+{"ts": "2026-02-17T03:42:53.231970Z", "event": "orchestrator_start", "config": {"workers": 1, "agent_mode": "mock", "agent_cmd": "codex", "drift_interval": 5, "stop": {"max_iterations": 1, "max_tokens": 0, "max_runtime_minutes": 5, "max_budget": 0.0}}}
+{"ts": "2026-02-17T03:42:53.265674Z", "event": "state_transition", "task_id": "single_thread_sequential", "from": "pending", "to": "running", "reason": "claim", "iteration": 1, "worker": "orchestrator"}
+{"ts": "2026-02-17T03:42:53.299316Z", "event": "plan_generated", "task_id": "single_thread_sequential", "plan_artifact_path": "plans/single_thread_sequential.md", "auto_approve": true, "iteration": 1}
+{"ts": "2026-02-17T03:42:53.375202Z", "event": "subtask_dispatch", "task_id": "single_thread_sequential", "subtask_id": "seq_step_1", "deps": [], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:42:53.500062Z", "event": "subtask_complete", "task_id": "single_thread_sequential", "subtask_id": "seq_step_1", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:42:53.542035Z", "event": "subtask_dispatch", "task_id": "single_thread_sequential", "subtask_id": "seq_step_2", "deps": ["seq_step_1"], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:42:53.667326Z", "event": "subtask_complete", "task_id": "single_thread_sequential", "subtask_id": "seq_step_2", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:42:53.700945Z", "event": "subtask_dispatch", "task_id": "single_thread_sequential", "subtask_id": "seq_step_3", "deps": ["seq_step_2"], "ready_set_size": 1, "worker_id": "worker-1", "decision": "sequential"}
+{"ts": "2026-02-17T03:42:53.842901Z", "event": "subtask_complete", "task_id": "single_thread_sequential", "subtask_id": "seq_step_3", "worker_id": "worker-1", "status": "done", "state": "done"}
+{"ts": "2026-02-17T03:42:53.884889Z", "event": "state_transition", "task_id": "single_thread_sequential", "from": "running", "to": "done", "reason": "verify_completion_passed", "iteration": 1, "verify_report": "logs/verify/single_thread_sequential.json"}
+{"ts": "2026-02-17T03:42:53.885557Z", "event": "stop", "reason": "max_iterations", "iterations": 1}
+{"ts": "2026-02-17T03:42:56.217791Z", "event": "seed", "source": "tasks/seed_tasks.json", "count": 3}

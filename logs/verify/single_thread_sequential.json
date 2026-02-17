@@ -1,0 +1,34 @@
+{
+  "required_files": [
+    {
+      "file": "artifacts/sequential/step1.txt",
+      "exists": true
+    },
+    {
+      "file": "artifacts/sequential/step2.txt",
+      "exists": true
+    },
+    {
+      "file": "artifacts/sequential/final.txt",
+      "exists": true
+    }
+  ],
+  "commands": [
+    {
+      "command": "test -f artifacts/sequential/final.txt",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "passed": true
+    }
+  ],
+  "assertions": [
+    {
+      "type": "file_contains",
+      "file": "artifacts/sequential/final.txt",
+      "passed": true,
+      "detail": "contains='complete'"
+    }
+  ],
+  "passed": true
+}

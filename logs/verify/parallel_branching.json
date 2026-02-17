@@ -1,0 +1,38 @@
+{
+  "required_files": [
+    {
+      "file": "artifacts/parallel/prep.txt",
+      "exists": true
+    },
+    {
+      "file": "artifacts/parallel/model_a.txt",
+      "exists": true
+    },
+    {
+      "file": "artifacts/parallel/model_b.txt",
+      "exists": true
+    },
+    {
+      "file": "artifacts/parallel/ensemble.txt",
+      "exists": true
+    }
+  ],
+  "commands": [
+    {
+      "command": "test -f artifacts/parallel/ensemble.txt",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "passed": true
+    }
+  ],
+  "assertions": [
+    {
+      "type": "file_contains",
+      "file": "artifacts/parallel/ensemble.txt",
+      "passed": true,
+      "detail": "contains='ensemble'"
+    }
+  ],
+  "passed": true
+}

@@ -1,0 +1,13 @@
+{
+  "status": "done",
+  "changed_files": [
+    "artifacts/parallel/prep.txt"
+  ],
+  "patch_summary": "write_file:artifacts/parallel/prep.txt",
+  "test_commands": [
+    "test -f artifacts/parallel/prep.txt"
+  ],
+  "test_results": "mock actions completed",
+  "risks": [],
+  "next_actions": []
+}
