@@ -28,6 +28,8 @@ def _default_manifest() -> dict[str, Any]:
         "paused_reason": None,
         "last_safe_phase": "IDLE",
         "rollback_log": [],
+        "active_plan_id": None,
+        "active_plan_name": None,
     }
 
 
@@ -49,7 +51,7 @@ def load_manifest(paths: ProjectPaths) -> dict[str, Any]:
 
 def save_manifest(paths: ProjectPaths, payload: dict[str, Any]) -> None:
     _ensure_manifest_fields(payload)
-    payload.setdefault("updated_at", now_iso())
+    payload["updated_at"] = now_iso()
     atomic_write_json(paths.run_manifest, payload)
 
 

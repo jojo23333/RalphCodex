@@ -2,108 +2,88 @@ from __future__ import annotations
 
 import json
 import shlex
-import shutil
 from collections import Counter
-from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
-from .checkpoint import (
-    PHASE_COMPLETED,
-    PHASE_EXECUTING,
-    PHASE_FAILED,
-    PHASE_IDLE,
-    PHASE_PAUSED,
-    rollback_current_phase,
-    set_phase,
-)
-from .manifest import archive_manifest, load_manifest, save_manifest
-from .orchestrator import build_options, run_loop
-from .planner import approve_plan_draft, create_plan_draft, set_prompt
+from .checkpoint import PHASE_IDLE, PHASE_PAUSED, set_phase
+from .execution_service import execute_run, format_execution_summary
+from .planner import approve_plan, create_and_launch_plan, list_plan_items, reopen_and_launch_plan
+from .plan_store import get_active_plan
 from .project import ProjectPaths
-from .queue import list_tasks, load_queue, retry_task
+from .queue import load_queue
 from .report import build_report, write_report
 from .review import run_review
-from .utils import now_iso, run_command
+from .utils import now_iso
+
+try:  # pragma: no cover - optional UX dependency
+    from prompt_toolkit import PromptSession
+    from prompt_toolkit.auto_suggest import AutoSuggestFromHistory
+    from prompt_toolkit.completion import Completer, Completion
+    from prompt_toolkit.formatted_text import ANSI as PromptANSI
+
+    HAS_PROMPT_TOOLKIT = True
+except Exception:  # pragma: no cover
+    PromptSession = None
+    AutoSuggestFromHistory = None
+    Completer = object
+    Completion = None
+    PromptANSI = None
+    HAS_PROMPT_TOOLKIT = False
+
 
 PHASE_COMMANDS = {
-    "IDLE": ["prompt <text>", "plan [text]", "status", "doctor", "exit"],
-    "PROMPT_CAPTURED": ["plan", "state", "status", "exit"],
-    "PLANNING": ["state", "status", "exit"],
-    "PLAN_REVIEW": ["approve", "plan", "state", "exit"],
-    "READY_TO_EXECUTE": ["start", "status", "exit"],
-    "EXECUTING": ["status", "logs", "pause", "exit"],
-    "PAUSED": ["resume", "status", "report", "exit"],
-    "REVIEWING": ["state", "status", "exit"],
-    "COMPLETED": ["report", "status", "prompt", "plan", "exit"],
-    "FAILED": ["report", "retry <task_id>", "resume", "exit"],
+    "IDLE": ["/plan", "/status", "/review", "/help", "/exit"],
+    "PROMPT_CAPTURED": ["/plan", "/execute", "/status", "/review", "/help", "/exit"],
+    "PLANNING": ["/status", "/review", "/help", "/exit"],
+    "PLAN_REVIEW": ["/plan", "/execute", "/status", "/review", "/help", "/exit"],
+    "READY_TO_EXECUTE": ["/plan", "/execute", "/status", "/review", "/help", "/exit"],
+    "EXECUTING": ["/pause", "/status", "/report", "/review", "/help", "/exit"],
+    "PAUSED": ["/plan", "/resume", "/status", "/report", "/review", "/help", "/exit"],
+    "REVIEWING": ["/plan", "/status", "/report", "/review", "/help", "/exit"],
+    "COMPLETED": ["/plan", "/report", "/status", "/review", "/help", "/exit"],
+    "FAILED": ["/plan", "/resume", "/report", "/status", "/review", "/help", "/exit"],
+}
+
+ANSI = {
+    "reset": "\033[0m",
+    "bold": "\033[1m",
+    "dim": "\033[2m",
+    "red": "\033[31m",
+    "green": "\033[32m",
+    "yellow": "\033[33m",
+    "blue": "\033[34m",
+    "magenta": "\033[35m",
+    "cyan": "\033[36m",
+    "white": "\033[37m",
+    "bright_black": "\033[90m",
+    "bright_green": "\033[92m",
+}
+
+PHASE_COLORS = {
+    "IDLE": "bright_black",
+    "PROMPT_CAPTURED": "cyan",
+    "PLANNING": "blue",
+    "PLAN_REVIEW": "yellow",
+    "READY_TO_EXECUTE": "green",
+    "EXECUTING": "green",
+    "PAUSED": "magenta",
+    "REVIEWING": "blue",
+    "COMPLETED": "bright_green",
+    "FAILED": "red",
 }
 
 
-def _prompt_string(paths: ProjectPaths, manifest: dict[str, Any]) -> str:
-    phase = manifest.get("phase", PHASE_IDLE)
-    parts = [paths.root.name, f"PHASE:{phase}"]
-    if manifest.get("run_id"):
-        parts.append(f"run:{manifest['run_id']}")
-    if manifest.get("active_task_id"):
-        parts.append(f"task:{manifest['active_task_id']}")
-    if manifest.get("active_subtask_id"):
-        parts.append(f"sub:{manifest['active_subtask_id']}")
-    return "ralph[" + "][".join(parts) + "]> "
+def _ansi(text: str, *styles: str) -> str:
+    prefix = "".join(ANSI[s] for s in styles if s in ANSI)
+    return f"{prefix}{text}{ANSI['reset']}"
 
 
-def _print_state(paths: ProjectPaths) -> None:
-    manifest = load_manifest(paths)
-    queue = load_queue(paths)
-    tasks = queue.get("tasks", [])
-    counts = Counter(task.get("state", "unknown") for task in tasks)
-
-    print(f"project: {paths.root}")
-    print(f"phase: {manifest.get('phase')}")
-    print(f"run_id: {manifest.get('run_id')}")
-    print(f"status: {manifest.get('status')}")
-    print(f"prompt: {manifest.get('prompt')}")
-    print(f"plan_path: {manifest.get('plan_path')}")
-    print(f"active_task: {manifest.get('active_task_id')}")
-    print(f"active_subtask: {manifest.get('active_subtask_id')}")
-    print(f"paused_reason: {manifest.get('paused_reason')}")
-    print("tasks:")
-    for state in ["pending", "running", "done", "failed", "dead"]:
-        print(f"  {state}: {counts.get(state, 0)}")
+def _phase_color(phase: str) -> str:
+    return PHASE_COLORS.get(phase, "white")
 
 
-def _print_status(paths: ProjectPaths) -> None:
-    queue = load_queue(paths)
-    tasks = queue.get("tasks", [])
-    counts = Counter(task.get("state", "unknown") for task in tasks)
-    print("Task counts:")
-    for state in ["pending", "running", "done", "failed", "dead"]:
-        print(f"  {state}: {counts.get(state, 0)}")
-    print("Tasks:")
-    for task in sorted(tasks, key=lambda t: (-int(t.get("priority", 0)), t.get("task_id", ""))):
-        print(
-            f"- {task.get('task_id')} state={task.get('state')} retries={task.get('retries')}/{task.get('max_retries')}"
-        )
-
-
-def _print_help(phase: str) -> None:
-    print("commands:")
-    print("  help")
-    print("  state")
-    print("  prompt <text>")
-    print("  plan [text]")
-    print("  approve")
-    print("  start [workers=2 agent_mode=mock]")
-    print("  pause")
-    print("  resume")
-    print("  status")
-    print("  logs [task_id] [lines=100]")
-    print("  review [base=main]")
-    print("  report [json=true]")
-    print("  retry <task_id>")
-    print("  doctor")
-    print("  exit")
-    print()
-    print(f"phase={phase} suggested: {', '.join(PHASE_COMMANDS.get(phase, []))}")
+def _header(title: str, color: str) -> str:
+    return _ansi(f"== {title} ==", "bold", color)
 
 
 def _parse_overrides(tokens: list[str]) -> dict[str, Any]:
@@ -133,270 +113,311 @@ def _parse_overrides(tokens: list[str]) -> dict[str, Any]:
     return overrides
 
 
-def _execute_loop(paths: ProjectPaths, config: dict[str, Any], overrides: dict[str, Any]) -> int:
-    manifest = load_manifest(paths)
-    if not manifest.get("run_id"):
-        manifest["run_id"] = now_iso().replace(":", "").replace("-", "").replace(".", "")
-        manifest["status"] = "planned"
-        if not manifest.get("prompt"):
-            manifest["prompt"] = "shell seeded run"
-        save_manifest(paths, manifest)
+def _parse_slash_command(line: str) -> tuple[str, list[str]]:
+    if not line.startswith("/"):
+        return "", []
+    tokens = shlex.split(line[1:])
+    if not tokens:
+        return "", []
+    return tokens[0].lower(), tokens[1:]
 
-    tasks = list_tasks(paths)
-    if not tasks:
-        print("no tasks queued; run `plan` + `approve` first")
-        return 1
 
-    if manifest.get("status") == "plan_review" and not manifest.get("approved_at"):
-        print("plan not approved; run `approve` first")
-        return 1
+def _available_commands(paths: ProjectPaths, phase: str) -> list[str]:
+    commands = set(PHASE_COMMANDS.get(phase, ["/help"]))
+    if "/plan" in commands:
+        commands.add("/plan list")
+        for plan in list_plan_items(paths)[:50]:
+            plan_id = str(plan.get("plan_id", "")).strip()
+            name = str(plan.get("name", "")).strip()
+            if plan_id:
+                commands.add(f"/plan {plan_id}")
+            if name:
+                commands.add(f"/plan {name}")
+    return sorted(commands)
 
-    options = build_options(config, overrides)
 
-    try:
-        stop_reason = run_loop(paths, options)
-    except KeyboardInterrupt:
-        rollback = rollback_current_phase(paths, reason="keyboard_interrupt")
-        manifest = load_manifest(paths)
-        manifest["status"] = "paused"
-        manifest["stop_reason"] = "keyboard_interrupt"
-        manifest["ended_at"] = now_iso()
-        save_manifest(paths, manifest)
-        set_phase(paths, PHASE_PAUSED, paused_reason="keyboard_interrupt")
-        print("execution interrupted; phase-local rollback applied")
-        print(json.dumps(rollback, indent=2, ensure_ascii=True))
-        return 130
+def _command_allowed(phase: str, command: str) -> bool:
+    if command in {"help", "status", "exit", "quit"}:
+        return True
+    return f"/{command}" in PHASE_COMMANDS.get(phase, [])
 
-    manifest = load_manifest(paths)
-    review_payload = None
-    if stop_reason != "paused" and bool(config.get("review_enabled", True)):
-        try:
-            review_payload = run_review(
-                paths,
-                agent_cmd=options.agent_cmd,
-                timeout_sec=int(config.get("review_timeout_sec", 300)),
-            )
-        except KeyboardInterrupt:
-            rollback = rollback_current_phase(paths, reason="keyboard_interrupt")
-            manifest = load_manifest(paths)
-            manifest["status"] = "paused"
-            manifest["stop_reason"] = "keyboard_interrupt"
-            manifest["ended_at"] = now_iso()
-            save_manifest(paths, manifest)
-            set_phase(paths, PHASE_PAUSED, paused_reason="keyboard_interrupt")
-            print("review interrupted; phase-local rollback applied")
-            print(json.dumps(rollback, indent=2, ensure_ascii=True))
-            return 130
 
-    tasks = list_tasks(paths)
-    all_done = tasks and all(task.get("state") == "done" for task in tasks)
-    review_ok = True
-    if bool(config.get("review_required", True)):
-        review_ok = bool(review_payload and review_payload.get("status") == "done")
+def _build_prompt(paths: ProjectPaths, manifest: dict[str, Any]) -> str:
+    phase = str(manifest.get("phase", PHASE_IDLE))
+    active_plan = str(manifest.get("active_plan_id") or "-")
+    parts = [
+        _ansi("ralph", "bold", "white"),
+        _ansi(paths.root.name, "dim"),
+        _ansi(f"<{phase}>", _phase_color(phase)),
+        _ansi(f"<plan:{active_plan}>", "cyan"),
+    ]
+    if manifest.get("active_task_id"):
+        parts.append(_ansi(f"task={manifest['active_task_id']}", "yellow"))
+    return " ".join(parts) + "\n" + _ansi("> ", "bold", "white")
 
-    manifest = load_manifest(paths)
-    manifest["ended_at"] = now_iso()
-    manifest["stop_reason"] = stop_reason
-    if stop_reason == "paused":
-        manifest["status"] = "paused"
-        set_phase(paths, PHASE_PAUSED, paused_reason="pause_requested")
-    elif all_done and review_ok:
-        manifest["status"] = "completed"
-        set_phase(paths, PHASE_COMPLETED)
+
+def _print_hints(paths: ProjectPaths, phase: str) -> None:
+    print(_header(f"Phase {phase}", _phase_color(phase)))
+    print("Available now: " + ", ".join(_available_commands(paths, phase)))
+
+
+def _print_help(paths: ProjectPaths, phase: str) -> None:
+    print(_header("Commands", "cyan"))
+    rows = [
+        ("/plan", "create a new plan and launch native codex planning (--search)"),
+        ("/plan list", "list plans"),
+        ("/plan <id|name>", "open existing plan and relaunch native planning"),
+        ("/execute [k=v]", "approve active plan if needed and execute loop"),
+        ("/pause", "request pause"),
+        ("/resume [k=v]", "resume execution"),
+        ("/status", "show queue/task/plan status"),
+        ("/report [json]", "show run report"),
+        ("/review [base=main]", "run careful diff review gate"),
+        ("/help", "show help"),
+        ("/exit", "leave shell"),
+    ]
+    for command, meaning in rows:
+        print(f"  {_ansi(command, 'cyan'):<24} {meaning}")
+    _print_hints(paths, phase)
+
+
+def _print_plans(paths: ProjectPaths) -> None:
+    active = get_active_plan(paths)
+    active_id = active.get("plan_id") if active else None
+    plans = list_plan_items(paths)
+    print(_header("Plans", "cyan"))
+    if not plans:
+        print("(no plans)")
+        return
+    for plan in plans:
+        mark = "*" if plan.get("plan_id") == active_id else " "
+        print(
+            f"{mark} {plan.get('plan_id')} name={plan.get('name')} status={plan.get('status')} "
+            f"updated={plan.get('updated_at')} task={plan.get('task_id')}"
+        )
+
+
+def _print_status(paths: ProjectPaths) -> None:
+    manifest = load_queue(paths)
+    tasks = manifest.get("tasks", [])
+    counts = Counter(task.get("state", "unknown") for task in tasks)
+    active_plan = get_active_plan(paths)
+
+    print(_header("Run Status", "cyan"))
+    if active_plan:
+        print(
+            f"active_plan: {active_plan.get('plan_id')} name={active_plan.get('name')} "
+            f"status={active_plan.get('status')}"
+        )
     else:
-        manifest["status"] = "failed"
-        set_phase(paths, PHASE_FAILED)
-    save_manifest(paths, manifest)
+        print("active_plan: None")
 
-    report = build_report(paths)
-    report_json, report_md = write_report(paths, report)
-    archive_manifest(paths, manifest.get("run_id") or "unknown")
+    print(_header("Task Counts", "cyan"))
+    for state in ["pending", "running", "done", "failed", "dead"]:
+        print(f"{state:>8}: {counts.get(state, 0)}")
 
-    print(f"stop_reason={stop_reason}")
-    print(f"status={manifest['status']}")
-    print(f"report_json={report_json.relative_to(paths.root)}")
-    print(f"report_md={report_md.relative_to(paths.root)}")
-    if review_payload:
-        print(f"review_status={review_payload.get('status')}")
+    print(_header("Tasks", "cyan"))
+    for task in sorted(tasks, key=lambda t: (-int(t.get("priority", 0)), t.get("task_id", ""))):
+        retries = f"{task.get('retries', 0)}/{task.get('max_retries', 0)}"
+        print(
+            f"- {task.get('task_id')} state={task.get('state')} retries={retries} "
+            f"plan={task.get('plan_id')}"
+        )
+    if not tasks:
+        print("(no tasks queued)")
 
-    return 0 if manifest["status"] in {"completed", "paused"} else 1
+
+if HAS_PROMPT_TOOLKIT:  # pragma: no branch
+    class _SlashCompleter(Completer):
+        def __init__(self, callback: Callable[[], list[str]]) -> None:
+            self._callback = callback
+
+        def get_completions(self, document, complete_event):  # type: ignore[override]
+            text = document.text_before_cursor
+            if not text.startswith("/"):
+                return
+            lowered = text.lower()
+            for candidate in self._callback():
+                if candidate.lower().startswith(lowered):
+                    yield Completion(candidate, start_position=-len(text))
 
 
-def _doctor(paths: ProjectPaths) -> int:
-    ok = True
-    for binary in ["git", "codex", "uv"]:
-        found = shutil.which(binary) is not None
-        mark = "OK" if found else "FAIL"
-        print(f"[{mark}] binary:{binary}: {shutil.which(binary) or 'not found'}")
-        ok = ok and found
-
-    in_git = run_command(["git", "rev-parse", "--is-inside-work-tree"], cwd=paths.root).returncode == 0
-    print(f"[{'OK' if in_git else 'FAIL'}] git:repo: {paths.root}")
-    ok = ok and in_git
-
-    return 0 if ok else 1
+def _read_input(
+    *,
+    prompt_text: str,
+    fallback: Callable[[str], str],
+    session,
+    completer,
+    toolbar,
+) -> str:
+    if session is None:
+        return fallback(prompt_text)
+    return session.prompt(
+        PromptANSI(prompt_text),
+        completer=completer,
+        complete_while_typing=True,
+        auto_suggest=AutoSuggestFromHistory(),
+        bottom_toolbar=toolbar,
+    )
 
 
 def run_shell(paths: ProjectPaths, config: dict[str, Any], *, agent_cmd_override: str | None = None) -> int:
-    print("Ralph Interactive Shell")
+    print(_header("Ralph Interactive Shell", "cyan"))
     print(f"project: {paths.root}")
-    print("Type `help` for commands. Ctrl+C interrupts active phase and pauses with rollback.")
+    print("Type `/` to see command hints. Use /help for details.")
+    if not HAS_PROMPT_TOOLKIT:
+        print(_ansi("prompt-toolkit not installed; using enter-time command hints.", "yellow"))
 
     if agent_cmd_override:
         config = dict(config)
         config["agent_cmd"] = agent_cmd_override
 
+    session = PromptSession() if HAS_PROMPT_TOOLKIT else None
+    completer = _SlashCompleter(lambda: _available_commands(paths, phase)) if HAS_PROMPT_TOOLKIT else None
+
     while True:
+        from .manifest import load_manifest  # local import to avoid cycles
+
         manifest = load_manifest(paths)
-        phase = manifest.get("phase", PHASE_IDLE)
+        phase = str(manifest.get("phase", PHASE_IDLE))
+        prompt = _build_prompt(paths, manifest)
+
+        def _toolbar() -> str:
+            cmds = ", ".join(_available_commands(paths, phase)[:8])
+            return f"phase={phase} | {cmds}"
 
         try:
-            line = input(_prompt_string(paths, manifest)).strip()
+            line = _read_input(
+                prompt_text=prompt,
+                fallback=input,
+                session=session,
+                completer=completer,
+                toolbar=_toolbar if HAS_PROMPT_TOOLKIT else None,
+            ).strip()
         except KeyboardInterrupt:
-            print("\n(interrupt) current phase remains; type `exit` to leave shell")
+            print(_ansi("Input interrupted. Shell state unchanged.", "yellow"))
             continue
         except EOFError:
             print()
             return 0
 
         if not line:
-            print(f"suggested: {', '.join(PHASE_COMMANDS.get(phase, []))}")
+            _print_hints(paths, phase)
+            continue
+
+        if not line.startswith("/"):
+            print(_ansi("Slash commands only. Try `/plan` or `/help`.", "yellow"))
             continue
 
         try:
-            tokens = shlex.split(line)
+            command, args = _parse_slash_command(line)
         except ValueError as exc:
-            print(f"parse error: {exc}")
+            print(_ansi(f"Command parse error: {exc}", "red"))
             continue
 
-        command = tokens[0].lower()
-        args = tokens[1:]
+        if not command:
+            _print_hints(paths, phase)
+            continue
+        if not _command_allowed(phase, command):
+            print(_ansi(f"/{command} is not available in phase {phase}.", "red"))
+            _print_hints(paths, phase)
+            continue
 
         try:
             if command in {"exit", "quit"}:
                 return 0
+
             if command == "help":
-                _print_help(phase)
+                _print_help(paths, phase)
                 continue
-            if command == "state":
-                _print_state(paths)
-                continue
+
             if command == "status":
                 _print_status(paths)
                 continue
-            if command == "prompt":
-                if not args:
-                    print("usage: prompt <text>")
-                    continue
-                prompt_text = " ".join(args)
-                set_prompt(paths, prompt_text)
-                print("prompt updated")
-                continue
+
             if command == "plan":
-                skip_interactive = False
-                filtered: list[str] = []
-                for token in args:
-                    if token in {"--skip-interactive", "skip=true", "skip=1"}:
-                        skip_interactive = True
-                    else:
-                        filtered.append(token)
-                prompt_text = " ".join(filtered).strip() if filtered else (manifest.get("prompt") or "")
-                if not prompt_text:
-                    print("no prompt set; use `prompt <text>` or `plan <text>`")
+                skip_interactive = any(token in {"--skip-interactive", "skip=true", "skip=1"} for token in args)
+                filtered = [token for token in args if token not in {"--skip-interactive", "skip=true", "skip=1"}]
+                if filtered and filtered[0] == "list":
+                    _print_plans(paths)
                     continue
-                try:
-                    draft = create_plan_draft(
+
+                agent_cmd = str(config.get("agent_cmd", "codex"))
+                if filtered:
+                    plan_ref = " ".join(filtered)
+                    opened = reopen_and_launch_plan(
                         paths,
-                        prompt=prompt_text,
-                        agent_cmd=str(config.get("agent_cmd", "codex")),
+                        plan_ref=plan_ref,
+                        agent_cmd=agent_cmd,
                         skip_interactive=skip_interactive,
                     )
-                    print(f"plan draft ready: {draft['plan_rel_path']}")
-                    print("review/edit plan file then run `approve`")
-                except KeyboardInterrupt:
-                    rollback = rollback_current_phase(paths, reason="keyboard_interrupt")
-                    print("planning interrupted; phase-local rollback applied")
-                    print(json.dumps(rollback, indent=2, ensure_ascii=True))
-                continue
-            if command == "approve":
-                approved = approve_plan_draft(paths, config)
-                print(
-                    f"approved run_id={approved['run_id']} task_id={approved['task_id']} plan={approved['plan_rel_path']}"
+                    print(_ansi(f"Opened plan: {opened['plan_id']} ({opened['name']})", "yellow"))
+                    continue
+
+                created = create_and_launch_plan(
+                    paths,
+                    objective="",
+                    agent_cmd=agent_cmd,
+                    skip_interactive=skip_interactive,
                 )
+                print(_ansi(f"Created plan: {created['plan_id']} ({created['name']})", "green"))
                 continue
-            if command == "start":
+
+            if command == "execute":
+                active_plan = get_active_plan(paths)
+                if active_plan and active_plan.get("status") in {"draft", "planning", "plan_review", "failed", "paused"}:
+                    approved = approve_plan(paths, config, str(active_plan["plan_id"]))
+                    print(_ansi(f"Plan approved: {approved['plan_id']} task={approved['task_id']}", "green"))
                 overrides = _parse_overrides(args)
-                _execute_loop(paths, config, overrides)
+                summary = execute_run(paths, config, overrides)
+                print(format_execution_summary(summary))
+                if summary.get("rollback") is not None:
+                    print(json.dumps(summary["rollback"], indent=2, ensure_ascii=True))
                 continue
+
             if command == "pause":
                 paths.pause_request_file.parent.mkdir(parents=True, exist_ok=True)
                 paths.pause_request_file.write_text(now_iso(), encoding="utf-8")
                 set_phase(paths, PHASE_PAUSED, paused_reason="manual_pause_request", keep_active=True)
-                print("pause requested")
+                print(_ansi("Pause requested.", "magenta"))
                 continue
+
             if command == "resume":
                 overrides = _parse_overrides(args)
-                _execute_loop(paths, config, overrides)
+                summary = execute_run(paths, config, overrides)
+                print(format_execution_summary(summary))
+                if summary.get("rollback") is not None:
+                    print(json.dumps(summary["rollback"], indent=2, ensure_ascii=True))
                 continue
-            if command == "logs":
-                task_id = None
-                lines = 80
-                for token in args:
-                    if token.startswith("lines="):
-                        lines = int(token.split("=", 1)[1])
-                    else:
-                        task_id = token
-                path = paths.orchestrator_log if not task_id else paths.task_logs_dir / f"{task_id}.jsonl"
-                if not path.exists():
-                    print(f"log file missing: {path}")
-                    continue
-                data = path.read_text(encoding="utf-8").splitlines()
-                for row in data[-lines:]:
-                    print(row)
-                continue
+
             if command == "review":
                 base = None
                 for token in args:
                     if token.startswith("base="):
                         base = token.split("=", 1)[1]
-                try:
-                    payload = run_review(
-                        paths,
-                        agent_cmd=str(config.get("agent_cmd", "codex")),
-                        base_branch=base,
-                        timeout_sec=int(config.get("review_timeout_sec", 300)),
-                    )
-                except KeyboardInterrupt:
-                    rollback = rollback_current_phase(paths, reason="keyboard_interrupt")
-                    print("review interrupted; phase-local rollback applied")
-                    print(json.dumps(rollback, indent=2, ensure_ascii=True))
-                    continue
+                payload = run_review(
+                    paths,
+                    agent_cmd=str(config.get("agent_cmd", "codex")),
+                    base_branch=base,
+                    timeout_sec=int(config.get("review_timeout_sec", 300)),
+                )
                 print(json.dumps(payload, indent=2, ensure_ascii=True))
                 continue
+
             if command == "report":
                 as_json = any(token in {"json", "json=true"} for token in args)
-                report_payload = build_report(paths)
+                payload = build_report(paths)
                 if as_json:
-                    print(json.dumps(report_payload, indent=2, ensure_ascii=True))
+                    print(json.dumps(payload, indent=2, ensure_ascii=True))
                 else:
-                    _, md_path = write_report(paths, report_payload)
-                    print(md_path.relative_to(paths.root))
+                    _, md_path = write_report(paths, payload)
+                    print(_ansi(f"report: {md_path.relative_to(paths.root)}", "green"))
                     print(md_path.read_text(encoding="utf-8"))
                 continue
-            if command == "retry":
-                if not args:
-                    print("usage: retry <task_id>")
-                    continue
-                updated = retry_task(paths, args[0], int(config.get("max_debug_attempts", 2)))
-                print(
-                    f"task={updated['task_id']} state={updated['state']} debug_attempts={updated.get('debug_attempts')}"
-                )
-                continue
-            if command == "doctor":
-                _doctor(paths)
-                continue
 
-            print(f"unknown command: {command}")
-            print(f"suggested: {', '.join(PHASE_COMMANDS.get(phase, []))}")
+            print(_ansi(f"Unknown command: /{command}", "red"))
+            _print_hints(paths, phase)
+        except KeyboardInterrupt:
+            print(_ansi("Interrupted active command.", "yellow"))
         except Exception as exc:
-            print(f"error: {exc}")
+            print(_ansi(f"error: {exc}", "red"))

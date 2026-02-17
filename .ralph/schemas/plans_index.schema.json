@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Plans Index",
+  "type": "object",
+  "required": ["meta", "active_plan_id", "plans"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["version", "updated_at"],
+      "properties": {
+        "version": { "type": "integer", "minimum": 1 },
+        "updated_at": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "active_plan_id": { "type": ["string", "null"] },
+    "plans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["plan_id", "name", "status", "plan_file"],
+        "properties": {
+          "plan_id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "status": { "type": "string" },
+          "plan_file": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": false
+}

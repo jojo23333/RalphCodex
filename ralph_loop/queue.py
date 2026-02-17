@@ -44,25 +44,7 @@ def list_tasks(paths: ProjectPaths) -> list[dict[str, Any]]:
 
 
 def seed_tasks(paths: ProjectPaths, tasks: list[dict[str, Any]]) -> None:
-    normalized = []
-    for task in tasks:
-        payload = copy.deepcopy(task)
-        payload.setdefault("state", "pending")
-        payload.setdefault("max_retries", 1)
-        payload.setdefault("retries", 0)
-        payload.setdefault("timeout_sec", 1200)
-        payload.setdefault("requires_plan", False)
-        payload.setdefault("auto_approve_plan", True)
-        payload.setdefault("priority", 0)
-        payload.setdefault("depends_on", [])
-        payload.setdefault("verify", {"required_files": [], "test_commands": [], "assertions": []})
-        payload.setdefault("plan_artifact_path", None)
-        payload.setdefault("last_error", None)
-        payload.setdefault("claimed_by", None)
-        payload.setdefault("claimed_at", None)
-        payload.setdefault("debug_attempts", 0)
-        payload.setdefault("updated_at", now_iso())
-        normalized.append(payload)
+    normalized = [_normalize_task(task) for task in tasks]
 
     with _queue_lock(paths):
         queue = {
@@ -70,6 +52,46 @@ def seed_tasks(paths: ProjectPaths, tasks: list[dict[str, Any]]) -> None:
             "tasks": normalized,
         }
         _save_queue_unlocked(paths, queue)
+
+
+def _normalize_task(task: dict[str, Any]) -> dict[str, Any]:
+    payload = copy.deepcopy(task)
+    payload.setdefault("state", "pending")
+    payload.setdefault("max_retries", 1)
+    payload.setdefault("retries", 0)
+    payload.setdefault("timeout_sec", 1200)
+    payload.setdefault("requires_plan", False)
+    payload.setdefault("auto_approve_plan", True)
+    payload.setdefault("priority", 0)
+    payload.setdefault("depends_on", [])
+    payload.setdefault("verify", {"required_files": [], "test_commands": [], "assertions": []})
+    payload.setdefault("plan_artifact_path", None)
+    payload.setdefault("last_error", None)
+    payload.setdefault("claimed_by", None)
+    payload.setdefault("claimed_at", None)
+    payload.setdefault("debug_attempts", 0)
+    payload.setdefault("updated_at", now_iso())
+    return payload
+
+
+def enqueue_tasks(paths: ProjectPaths, tasks: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    normalized = [_normalize_task(task) for task in tasks]
+    with _queue_lock(paths):
+        queue = _load_queue_unlocked(paths)
+        existing = {task.get("task_id"): task for task in queue.get("tasks", [])}
+        for task in normalized:
+            task_id = task.get("task_id")
+            if task_id in existing:
+                existing[task_id].clear()
+                existing[task_id].update(copy.deepcopy(task))
+            else:
+                queue["tasks"].append(copy.deepcopy(task))
+        _save_queue_unlocked(paths, queue)
+    return normalized
+
+
+def upsert_task(paths: ProjectPaths, task: dict[str, Any]) -> dict[str, Any]:
+    return enqueue_tasks(paths, [task])[0]
 
 
 def _is_runnable(task: dict[str, Any], state_map: dict[str, str]) -> bool:

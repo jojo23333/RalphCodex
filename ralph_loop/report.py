@@ -18,6 +18,8 @@ def build_report(paths: ProjectPaths) -> dict[str, Any]:
 
     result = {
         "run_id": manifest.get("run_id"),
+        "active_plan_id": manifest.get("active_plan_id"),
+        "active_plan_name": manifest.get("active_plan_name"),
         "generated_at": now_iso(),
         "status": manifest.get("status"),
         "stop_reason": manifest.get("stop_reason"),
@@ -59,6 +61,8 @@ def write_report(paths: ProjectPaths, payload: dict[str, Any]) -> tuple[Path, Pa
         "",
         f"- Status: `{payload.get('status')}`",
         f"- Stop reason: `{payload.get('stop_reason')}`",
+        f"- Active plan id: `{payload.get('active_plan_id')}`",
+        f"- Active plan name: `{payload.get('active_plan_name')}`",
         f"- Prompt: {payload.get('prompt')}",
         f"- Plan: `{payload.get('plan_path')}`",
         f"- Run branch: `{payload.get('run_branch')}`",

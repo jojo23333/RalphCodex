@@ -1,0 +1,18 @@
+# Ralph project config
+workers = 1
+agent_mode = "codex"
+agent_cmd = "codex"
+drift_interval = 5
+merge_mode = "squash"
+commit_required = true
+preserve_failed_worktrees = true
+max_iterations = 100
+max_tokens = 0
+max_runtime_minutes = 60
+max_budget = 0.0
+review_enabled = true
+review_required = true
+review_timeout_sec = 300
+max_debug_attempts = 2
+max_retries = 2
+monitor_refresh_sec = 1.0

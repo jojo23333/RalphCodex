@@ -99,6 +99,14 @@ class ProjectPaths:
         return self.state_dir / "plans"
 
     @property
+    def plans_index_file(self) -> Path:
+        return self.plans_dir / "plans.json"
+
+    @property
+    def plans_lock_file(self) -> Path:
+        return self.plans_dir / "plans.lock"
+
+    @property
     def context_packs_dir(self) -> Path:
         return self.state_dir / "context_packs"
 
@@ -135,6 +143,10 @@ class ProjectPaths:
         return self.runtime_dir / "worktrees"
 
     @property
+    def plan_worktrees_dir(self) -> Path:
+        return self.worktrees_dir / "plans"
+
+    @property
     def pids_dir(self) -> Path:
         return self.runtime_dir / "pids"
 
@@ -165,6 +177,8 @@ def discover_project_paths(start: Path | None = None) -> ProjectPaths:
 
 def infer_init_root(start: Path | None = None) -> Path:
     cwd = (start or Path.cwd()).resolve()
+    if start is not None:
+        return cwd
     probe = run_command(["git", "rev-parse", "--show-toplevel"], cwd=cwd)
     if probe.returncode == 0:
         return Path(probe.stdout.strip()).resolve()
@@ -172,8 +186,14 @@ def infer_init_root(start: Path | None = None) -> Path:
 
 
 def is_git_repo(root: Path) -> bool:
-    probe = run_command(["git", "rev-parse", "--is-inside-work-tree"], cwd=root)
-    return probe.returncode == 0
+    probe = run_command(["git", "rev-parse", "--show-toplevel"], cwd=root)
+    if probe.returncode != 0:
+        return False
+    try:
+        top = Path(probe.stdout.strip()).resolve()
+    except Exception:
+        return False
+    return top == root.resolve()
 
 
 def ensure_git_repo(root: Path) -> None:
@@ -235,7 +255,6 @@ def init_project(start: Path | None = None, *, git_required: bool = True, force:
 
     if git_required:
         ensure_git_repo(root)
-        ensure_initial_commit(root)
 
     dirs = [
         paths.state_dir,
@@ -249,6 +268,7 @@ def init_project(start: Path | None = None, *, git_required: bool = True, force:
         paths.reports_dir,
         paths.runtime_dir,
         paths.worktrees_dir,
+        paths.plan_worktrees_dir,
         paths.pids_dir,
         paths.checkpoints_dir,
     ]
@@ -273,6 +293,16 @@ def init_project(start: Path | None = None, *, git_required: bool = True, force:
             {
                 "meta": {"version": 1, "updated_at": now_iso()},
                 "tasks": [],
+            },
+        )
+
+    if force or not paths.plans_index_file.exists():
+        atomic_write_json(
+            paths.plans_index_file,
+            {
+                "meta": {"version": 1, "updated_at": now_iso()},
+                "active_plan_id": None,
+                "plans": [],
             },
         )
 
@@ -305,6 +335,8 @@ def init_project(start: Path | None = None, *, git_required: bool = True, force:
                 "paused_reason": None,
                 "last_safe_phase": "IDLE",
                 "rollback_log": [],
+                "active_plan_id": None,
+                "active_plan_name": None,
             },
         )
 
@@ -318,6 +350,9 @@ def init_project(start: Path | None = None, *, git_required: bool = True, force:
                 f.write(".ralph/\n")
     else:
         root_gitignore.write_text(".ralph/\n", encoding="utf-8")
+
+    if git_required:
+        ensure_initial_commit(root)
 
     return paths
 

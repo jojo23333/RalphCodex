@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Plan Item",
+  "type": "object",
+  "required": [
+    "plan_id",
+    "name",
+    "description",
+    "objective",
+    "status",
+    "plan_workspace",
+    "plan_file",
+    "run_id",
+    "run_branch",
+    "plan_worktree",
+    "task_id",
+    "created_at",
+    "updated_at",
+    "approved_at",
+    "last_opened_at",
+    "last_error",
+    "tags"
+  ],
+  "properties": {
+    "plan_id": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "objective": { "type": "string" },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "planning",
+        "plan_review",
+        "ready",
+        "executing",
+        "paused",
+        "completed",
+        "failed",
+        "archived"
+      ]
+    },
+    "plan_workspace": { "type": "string", "minLength": 1 },
+    "plan_file": { "type": "string", "minLength": 1 },
+    "run_id": { "type": ["string", "null"] },
+    "run_branch": { "type": "string", "minLength": 1 },
+    "plan_worktree": { "type": "string", "minLength": 1 },
+    "task_id": { "type": ["string", "null"] },
+    "created_at": { "type": "string" },
+    "updated_at": { "type": "string" },
+    "approved_at": { "type": ["string", "null"] },
+    "last_opened_at": { "type": ["string", "null"] },
+    "last_error": { "type": ["string", "null"] },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "additionalProperties": false
+}

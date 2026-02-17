@@ -9,19 +9,12 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from .checkpoint import (
-    PHASE_COMPLETED,
-    PHASE_FAILED,
-    PHASE_PAUSED,
-    PHASE_REVIEWING,
-    rollback_current_phase,
-    set_phase,
-)
-from .manifest import archive_manifest, load_manifest, save_manifest
-from .orchestrator import build_options, run_loop
-from .planner import approve_plan_draft, run_interactive_plan
+from .checkpoint import PHASE_PAUSED, rollback_current_phase, set_phase
+from .execution_service import execute_run, format_execution_summary
+from .planner import approve_plan, create_and_launch_plan, list_plan_items, reopen_and_launch_plan
+from .plan_store import get_active_plan, load_plan_index
 from .project import discover_project_paths, init_project, is_git_repo, load_config
-from .queue import list_tasks, load_queue, retry_task, seed_tasks
+from .queue import load_queue, retry_task, seed_tasks
 from .report import build_report, write_report
 from .review import run_review
 from .shell import run_shell
@@ -42,8 +35,10 @@ def cmd_init(args: argparse.Namespace) -> int:
     )
     print(f"Initialized Ralph project at {paths.root}")
     print("Next steps:")
-    print("  ralph plan \"your objective\"")
-    print("  ralph start")
+    print("  ralph")
+    print("  /plan")
+    print("  /plan list")
+    print("  /execute")
     return 0
 
 
@@ -55,8 +50,10 @@ def cmd_shell(args: argparse.Namespace) -> int:
 def _print_status(paths, queue: dict[str, Any]) -> None:
     tasks = queue.get("tasks", [])
     counts = Counter(task.get("state", "unknown") for task in tasks)
+    active_plan = get_active_plan(paths)
 
     print(f"Project: {paths.root}")
+    print(f"Active plan: {active_plan.get('plan_id')} ({active_plan.get('name')})" if active_plan else "Active plan: None")
     print("Task counts:")
     for state in ["pending", "running", "done", "failed", "dead"]:
         print(f"  {state}: {counts.get(state, 0)}")
@@ -66,7 +63,7 @@ def _print_status(paths, queue: dict[str, Any]) -> None:
         subtasks = task.get("subtasks", [])
         sub_counts = Counter(sub.get("state", "pending") for sub in subtasks)
         print(
-            f"- {task.get('task_id')} state={task.get('state')} retries={task.get('retries')}/{task.get('max_retries')}"
+            f"- {task.get('task_id')} state={task.get('state')} retries={task.get('retries')}/{task.get('max_retries')} plan={task.get('plan_id')}"
         )
         if subtasks:
             print(
@@ -123,31 +120,66 @@ def cmd_logs(args: argparse.Namespace) -> int:
                 time.sleep(0.3)
 
 
+def _print_plans(paths) -> int:
+    active = get_active_plan(paths)
+    active_id = active.get("plan_id") if active else None
+    plans = list_plan_items(paths)
+    if not plans:
+        print("No plans yet. Run `ralph plan`.")
+        return 0
+    print("Plans:")
+    for plan in plans:
+        marker = "*" if plan.get("plan_id") == active_id else " "
+        print(
+            f"{marker} {plan.get('plan_id')} name={plan.get('name')} "
+            f"status={plan.get('status')} updated={plan.get('updated_at')} task={plan.get('task_id')}"
+        )
+    return 0
+
+
 def cmd_plan(args: argparse.Namespace) -> int:
     paths, config = _require_project()
+    agent_cmd = args.agent_cmd or str(config.get("agent_cmd", "codex"))
+
+    if args.ref and args.ref[0] == "list":
+        return _print_plans(paths)
+
     try:
-        result = run_interactive_plan(
-            paths,
-            prompt=args.prompt,
-            agent_cmd=args.agent_cmd or str(config.get("agent_cmd", "codex")),
-            config=config,
-            auto_approve=args.yes,
-            skip_interactive=args.skip_interactive,
-        )
+        if args.ref:
+            ref = " ".join(args.ref)
+            item = reopen_and_launch_plan(
+                paths,
+                plan_ref=ref,
+                agent_cmd=agent_cmd,
+                skip_interactive=args.skip_interactive,
+            )
+            print(f"Opened plan id={item['plan_id']} name={item['name']} file={item['plan_file']}")
+        else:
+            item = create_and_launch_plan(
+                paths,
+                objective=(args.objective or "").strip(),
+                agent_cmd=agent_cmd,
+                skip_interactive=args.skip_interactive,
+            )
+            print(f"Created plan id={item['plan_id']} name={item['name']} file={item['plan_file']}")
+        if args.yes:
+            approved = approve_plan(paths, config, item["plan_id"])
+            print(
+                f"Approved plan_id={approved['plan_id']} task_id={approved['task_id']} plan={approved['plan_rel_path']}"
+            )
+        return 0
     except KeyboardInterrupt:
         rollback = rollback_current_phase(paths, reason="keyboard_interrupt")
         print("planning interrupted; phase-local rollback applied")
         print(json.dumps(rollback, indent=2, ensure_ascii=True))
         return 130
-    print(f"Planned run_id={result['run_id']} plan={result['plan_rel_path']} task_id={result['task_id']}")
-    return 0
 
 
-def cmd_approve(_: argparse.Namespace) -> int:
+def cmd_approve(args: argparse.Namespace) -> int:
     paths, config = _require_project()
-    approved = approve_plan_draft(paths, config)
+    approved = approve_plan(paths, config, args.plan_ref)
     print(
-        f"Approved run_id={approved['run_id']} task_id={approved['task_id']} plan={approved['plan_rel_path']}"
+        f"Approved plan_id={approved['plan_id']} run_id={approved['run_id']} task_id={approved['task_id']} plan={approved['plan_rel_path']}"
     )
     return 0
 
@@ -161,28 +193,14 @@ def cmd_pause(_: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_resume(args: argparse.Namespace) -> int:
-    paths, config = _require_project()
-    return _execute_start(paths, config, args)
+def _execute(paths, config: dict[str, Any], args: argparse.Namespace) -> int:
+    active = get_active_plan(paths)
+    if active and active.get("status") in {"draft", "planning", "plan_review", "failed", "paused"}:
+        approved = approve_plan(paths, config, str(active["plan_id"]))
+        print(f"Auto-approved active plan {approved['plan_id']} task={approved['task_id']}")
 
-
-def _execute_start(paths, config: dict[str, Any], args: argparse.Namespace) -> int:
-    manifest = load_manifest(paths)
-    if not manifest.get("run_id"):
-        manifest["run_id"] = now_iso().replace(":", "").replace("-", "").replace(".", "")
-        manifest["status"] = "planned"
-        if not manifest.get("prompt"):
-            manifest["prompt"] = "seeded task run"
-        save_manifest(paths, manifest)
-
-    tasks = list_tasks(paths)
-    if not tasks:
-        raise RuntimeError("No tasks queued. Run `plan` + `approve`, or `seed` first.")
-
-    if manifest.get("status") == "plan_review" and not manifest.get("approved_at"):
-        raise RuntimeError("Plan is not approved. Run `approve` before `start`.")
-
-    options = build_options(
+    summary = execute_run(
+        paths,
         config,
         {
             "workers": args.workers,
@@ -195,91 +213,43 @@ def _execute_start(paths, config: dict[str, Any], args: argparse.Namespace) -> i
             "max_runtime_minutes": args.max_runtime_minutes,
             "max_budget": args.max_budget,
         },
+        review_base=args.review_base,
     )
-
-    try:
-        stop_reason = run_loop(paths, options)
-    except KeyboardInterrupt:
-        rollback = rollback_current_phase(paths, reason="keyboard_interrupt")
-        manifest = load_manifest(paths)
-        manifest["status"] = "paused"
-        manifest["stop_reason"] = "keyboard_interrupt"
-        manifest["ended_at"] = now_iso()
-        save_manifest(paths, manifest)
-        set_phase(paths, PHASE_PAUSED, paused_reason="keyboard_interrupt")
-        print("execution interrupted; phase-local rollback applied")
-        print(json.dumps(rollback, indent=2, ensure_ascii=True))
-        return 130
-
-    manifest = load_manifest(paths)
-    review_payload = None
-    if stop_reason != "paused" and bool(config.get("review_enabled", True)):
-        set_phase(paths, PHASE_REVIEWING)
-        review_payload = run_review(
-            paths,
-            agent_cmd=options.agent_cmd,
-            base_branch=args.review_base,
-            timeout_sec=int(config.get("review_timeout_sec", 300)),
-        )
-        manifest = load_manifest(paths)
-
-    tasks = list_tasks(paths)
-    all_done = tasks and all(task.get("state") == "done" for task in tasks)
-    review_ok = True
-    if bool(config.get("review_required", True)):
-        review_ok = bool(review_payload and review_payload.get("status") == "done")
-
-    manifest["ended_at"] = now_iso()
-    manifest["stop_reason"] = stop_reason
-    if stop_reason == "paused":
-        manifest["status"] = "paused"
-        set_phase(paths, PHASE_PAUSED, paused_reason="pause_requested")
-    elif all_done and review_ok:
-        manifest["status"] = "completed"
-        set_phase(paths, PHASE_COMPLETED)
-    else:
-        manifest["status"] = "failed"
-        set_phase(paths, PHASE_FAILED)
-    save_manifest(paths, manifest)
-
-    report = build_report(paths)
-    report_json, report_md = write_report(paths, report)
-    archive_manifest(paths, manifest.get("run_id") or "unknown")
-
-    print(f"stop_reason={stop_reason}")
-    print(f"status={manifest['status']}")
-    print(f"report_json={report_json.relative_to(paths.root)}")
-    print(f"report_md={report_md.relative_to(paths.root)}")
-    if review_payload:
-        print(f"review_status={review_payload.get('status')}")
-
-    if manifest["status"] in {"completed", "paused"}:
-        return 0
-    return 1
+    print(format_execution_summary(summary))
+    return int(summary["exit_code"])
 
 
 def cmd_start(args: argparse.Namespace) -> int:
     paths, config = _require_project()
-    return _execute_start(paths, config, args)
+    return _execute(paths, config, args)
+
+
+def cmd_resume(args: argparse.Namespace) -> int:
+    paths, config = _require_project()
+    return _execute(paths, config, args)
 
 
 def cmd_run(args: argparse.Namespace) -> int:
     paths, config = _require_project()
+    agent_cmd = args.agent_cmd or str(config.get("agent_cmd", "codex"))
     try:
-        run_interactive_plan(
+        item = create_and_launch_plan(
             paths,
-            prompt=args.prompt,
-            agent_cmd=args.agent_cmd or str(config.get("agent_cmd", "codex")),
-            config=config,
-            auto_approve=args.yes,
+            objective=args.prompt,
+            agent_cmd=agent_cmd,
             skip_interactive=args.skip_interactive,
         )
+        if not args.yes:
+            answer = input(f"Approve plan {item['plan_id']} ({item['name']})? [y/N]: ").strip().lower()
+            if answer not in {"y", "yes"}:
+                raise RuntimeError("Plan not approved")
+        approve_plan(paths, config, item["plan_id"])
     except KeyboardInterrupt:
         rollback = rollback_current_phase(paths, reason="keyboard_interrupt")
         print("planning interrupted; phase-local rollback applied")
         print(json.dumps(rollback, indent=2, ensure_ascii=True))
         return 130
-    return _execute_start(paths, config, args)
+    return _execute(paths, config, args)
 
 
 def cmd_report(args: argparse.Namespace) -> int:
@@ -338,11 +308,13 @@ def cmd_doctor(_: argparse.Namespace) -> int:
         paths = None
 
     if paths:
+        if not paths.plans_index_file.exists():
+            load_plan_index(paths)
         in_git = is_git_repo(paths.root)
         checks.append(("git:repo", in_git, str(paths.root)))
         ok = ok and in_git
 
-        for rel in ["schemas/child_result.schema.json", "TASKS.json", "config.toml"]:
+        for rel in ["schemas/child_result.schema.json", "TASKS.json", "config.toml", "plans/plans.json"]:
             path = paths.state_dir / rel
             exists = path.exists()
             checks.append((f"file:{rel}", exists, str(path)))
@@ -384,14 +356,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_init.add_argument("--git-required", action=argparse.BooleanOptionalAction, default=True)
     p_init.set_defaults(func=cmd_init)
 
-    p_plan = sub.add_parser("plan", help="run interactive planning session and create queued task")
-    p_plan.add_argument("prompt")
+    p_plan = sub.add_parser("plan", help="create/list/open plans")
+    p_plan.add_argument("ref", nargs="*")
+    p_plan.add_argument("--objective", help="optional seed objective for new plan")
     p_plan.add_argument("--agent-cmd")
-    p_plan.add_argument("-y", "--yes", action="store_true", help="auto approve generated plan")
-    p_plan.add_argument("--skip-interactive", action="store_true", help="skip launching codex interactive session")
+    p_plan.add_argument("-y", "--yes", action="store_true", help="auto approve plan after planning")
+    p_plan.add_argument("--skip-interactive", action="store_true", help="skip launching codex planning session")
     p_plan.set_defaults(func=cmd_plan)
 
-    p_approve = sub.add_parser("approve", help="approve latest plan draft and seed queue")
+    p_approve = sub.add_parser("approve", help="approve active or selected plan and seed task")
+    p_approve.add_argument("plan_ref", nargs="?")
     p_approve.set_defaults(func=cmd_approve)
 
     p_common = {
@@ -407,12 +381,12 @@ def build_parser() -> argparse.ArgumentParser:
         "review_base": ("--review-base", {}),
     }
 
-    p_start = sub.add_parser("start", help="start loop execution for current planned run")
+    p_start = sub.add_parser("start", help="start loop execution for current active plan/task queue")
     for _, (flag, kwargs) in p_common.items():
         p_start.add_argument(flag, **kwargs)
     p_start.set_defaults(func=cmd_start)
 
-    p_run = sub.add_parser("run", help="plan interactively then start loop")
+    p_run = sub.add_parser("run", help="create plan from prompt then execute")
     p_run.add_argument("prompt")
     p_run.add_argument("-y", "--yes", action="store_true", help="auto approve generated plan")
     p_run.add_argument("--skip-interactive", action="store_true")

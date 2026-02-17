@@ -1,0 +1,7 @@
+# Ralph runtime state
+context_packs/
+logs/
+reports/
+runtime/worktrees/
+runtime/last_stop_reason.json
+runtime/checkpoints/

@@ -1,130 +1,43 @@
 # PROGRESS
 
-## Iteration Log
+## Status Snapshot (2026-02-17)
+- Ralph now uses native Codex planning for `/plan` with `--search` enabled.
+- `/plan` (no args) creates a new plan and immediately enters plan mode.
+- `/plan <id|name>` reopens existing plans only; unresolved refs return an explicit error.
+- Plan metadata (name/objective/description) is synced from `.ralph/plans/<plan_id>/plan.md`.
 
-No iterations yet.
-## Iteration 1 (2026-02-17T03:39:16.189375Z)
-- Task: `single_thread_sequential`
-- Result: `done`
-- Reason: verify_completion_passed
-- Verify passed: `True`
-- Notes: token_estimate=201
+## Completed
+- Added per-plan workspace model:
+  - `.ralph/plans/<plan_id>/plan.md`
+  - `.ralph/plans/<plan_id>/AGENTS.md`
+- Added plan-mode `AGENTS.md` guidance:
+  - think deeply
+  - search for missing information aggressively
+  - listen to user input and refine plan
+  - repo root hint via `../..`
+- Updated plan schemas with `plan_workspace`.
+- Updated shell/CLI UX to remove objective prompt dependency for plan creation.
+- Updated docs for native planning workflow and command semantics.
 
-## Iteration 2 (2026-02-17T03:39:17.709383Z)
-- Task: `parallel_branching`
-- Result: `done`
-- Reason: verify_completion_passed
-- Verify passed: `True`
-- Notes: token_estimate=474
+## Validation Done
+- `uv run python -m py_compile ralph_loop/*.py` passes.
+- Fresh-project smoke tests passed for:
+  - `ralph init --path <dir>`
+  - `ralph plan --skip-interactive`
+  - `ralph plan <existing> --skip-interactive`
+  - `ralph plan <undefined>` -> `Plan not found`
+  - `ralph approve` -> queued task from workspace `plan.md`
+- Verified planner launch args include:
+  - `--search`
+  - `-C <plan_workspace>`
+  - no injected planning prompt text
 
-## Iteration 3 (2026-02-17T03:39:18.220033Z)
-- Task: `retry_to_dead`
-- Result: `pending`
-- Reason: subtasks_dead:fail_step
-- Notes: token_estimate=600
+## Current Notes
+- `prompt-toolkit` is optional; shell falls back gracefully without it.
+- Workspace currently contains test/demo directories from smoke runs (`tmp_*`, `demo*`).
+- Git worktree is intentionally left dirty (no unrelated rollback/revert performed).
 
-## Iteration 4 (2026-02-17T03:39:18.387576Z)
-- Task: `retry_to_dead`
-- Result: `dead`
-- Reason: subtasks_dead:fail_step
-- Notes: token_estimate=600
-
-## Iteration 1 (2026-02-17T03:39:27.804302Z)
-- Task: `single_thread_sequential`
-- Result: `done`
-- Reason: verify_completion_passed
-- Verify passed: `True`
-- Notes: token_estimate=201
-
-## Iteration 2 (2026-02-17T03:39:28.832882Z)
-- Task: `parallel_branching`
-- Result: `done`
-- Reason: verify_completion_passed
-- Verify passed: `True`
-- Notes: token_estimate=474
-
-## Iteration 3 (2026-02-17T03:39:29.360331Z)
-- Task: `retry_to_dead`
-- Result: `pending`
-- Reason: subtasks_dead:fail_step
-- Notes: token_estimate=600
-
-## Iteration 4 (2026-02-17T03:39:29.494556Z)
-- Task: `retry_to_dead`
-- Result: `dead`
-- Reason: subtasks_dead:fail_step
-- Notes: token_estimate=600
-
-## Iteration 1 (2026-02-17T03:40:27.131968Z)
-- Task: `example_simple`
-- Result: `done`
-- Reason: verify_completion_passed
-- Verify passed: `True`
-- Notes: token_estimate=72
-
-## Iteration 1 (2026-02-17T03:41:07.290059Z)
-- Task: `single_thread_sequential`
-- Result: `done`
-- Reason: verify_completion_passed
-- Verify passed: `True`
-- Notes: token_estimate=201
-
-## Iteration 2 (2026-02-17T03:41:08.818902Z)
-- Task: `parallel_branching`
-- Result: `done`
-- Reason: verify_completion_passed
-- Verify passed: `True`
-- Notes: token_estimate=474
-
-## Iteration 3 (2026-02-17T03:41:09.272100Z)
-- Task: `retry_to_dead`
-- Result: `pending`
-- Reason: subtasks_dead:fail_step
-- Notes: token_estimate=600
-
-## Iteration 4 (2026-02-17T03:41:09.406623Z)
-- Task: `retry_to_dead`
-- Result: `dead`
-- Reason: subtasks_dead:fail_step
-- Notes: token_estimate=600
-
-## Iteration 1 (2026-02-17T03:41:15.333050Z)
-- Task: `single_thread_sequential`
-- Result: `done`
-- Reason: verify_completion_passed
-- Verify passed: `True`
-- Notes: token_estimate=201
-
-## Iteration 2 (2026-02-17T03:41:16.369978Z)
-- Task: `parallel_branching`
-- Result: `done`
-- Reason: verify_completion_passed
-- Verify passed: `True`
-- Notes: token_estimate=474
-
-## Iteration 3 (2026-02-17T03:41:16.814294Z)
-- Task: `retry_to_dead`
-- Result: `pending`
-- Reason: subtasks_dead:fail_step
-- Notes: token_estimate=600
-
-## Iteration 4 (2026-02-17T03:41:16.948543Z)
-- Task: `retry_to_dead`
-- Result: `dead`
-- Reason: subtasks_dead:fail_step
-- Notes: token_estimate=600
-
-## Iteration 1 (2026-02-17T03:41:39.128202Z)
-- Task: `example_simple`
-- Result: `done`
-- Reason: verify_completion_passed
-- Verify passed: `True`
-- Notes: token_estimate=77
-
-## Iteration 1 (2026-02-17T03:42:53.885465Z)
-- Task: `single_thread_sequential`
-- Result: `done`
-- Reason: verify_completion_passed
-- Verify passed: `True`
-- Notes: token_estimate=201
-
+## Immediate Next Focus
+1. Keep hardening around plan file parsing edge cases (missing/partial sections).
+2. Add small automated regression tests for plan create/reopen/error semantics.
+3. Continue loop execution QA with both `mock` and real `codex` agents.
